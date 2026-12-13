@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact siblingIn lookup law: missing Merkle pair fabricates the default digest, first match shadows later pairs",
+  "claim": "For the pinned leanVM siblingIn over Statement.Verifier.Transcript (leanVM b813e679), with no hypotheses on the pair list: (1) if no pair has parent index q / 2 then siblingIn pairs q is exactly the default digest, so a missing pair is fabricated rather than rejected, including the empty list; (2) the first pair with parent index q / 2 decides the result, returning its right component for even q and its left component for odd q, whatever pairs follow it; (3) appending any pairs after a list that already contains a match does not change the result, and appending after a list with no match reduces exactly to the appended list; (4) the two children 2k and 2k + 1 of a parent read the first matched pair swapped as (right, left), or both read the default digest when no pair matches. Duplicate parent indices are therefore shadowed by the earliest pair, and no caller-side pairing or range hypothesis is assumed.",
+  "novelty": "First exact missing-pair and first-match characterisation of the pinned siblingIn. A full-text scan of the credited research corpus (409 submission records and 370 artifacts, refreshed 2026-12-13 by scanning all 74 submissions and 74 artifacts credited since, for 483 and 444 in total) found siblingIn only inside larger opening, binding, completeness, aliasing, refinement or width-defect results under pairing or position hypotheses; none states the missing-pair default law, first-match shadowing, the append dichotomy, or the parity-pair law. A fresh sweep of 306 open pull requests found siblingIn in one title/body (PR #984, pruned level equals classic climb), whose only siblingIn conjunct is the present-pair beside round trip siblingIn [beside q node sib] q = sib; it states no missing-pair, duplicate-shadowing, append, or parity-pair law. The present-pair swap direction alone also appears as an internal lemma inside the credited wire-and-Merkle milestone bundle; the new content here is the unconditional dichotomy around it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Transcript.lean",
+      "relationship": "Pins the exact siblingIn definition proved here, unchanged: find the first pair with parent index q / 2, return the other component by parity, and return default on no match. Upstream states no missing-pair or shadowing law over this Statement definition."
+    },
+    {
+      "reference": "verified-ethereum credited leanvm-verifier-wire-and-merkle",
+      "relationship": "Milestone bundle whose internal Paired.siblingIn_eq lemma gives the present-pair swap under a Paired hypothesis and a membership hypothesis. It does not state the missing-pair default, first-match shadowing of duplicates, append laws, or the unconditional parity-pair dichotomy proved here."
+    },
+    {
+      "reference": "verified-ethereum credited leanvm-openwith-position-aliasing-mod-2pow-height-defect",
+      "relationship": "Proves openWith position aliasing using an internal siblingIn shift lemma. It is about positions modulo 2^height in openWith, not about missing pairs, duplicate shadowing, or append behaviour of siblingIn itself."
+    },
+    {
+      "reference": "verified-ethereum credited leanvm-pruned-merkle-opening-binding and leanvm-honest-pruned-merkle-opening-complete",
+      "relationship": "Binding and completeness of openWith under positions below 2^h, using siblingIn inside accepted or honest openings. Neither characterises siblingIn on arbitrary pair lists with no matching pair."
+    },
+    {
+      "reference": "verified-ethereum open PR #984 leanvm-pruned-level-classic-climb",
+      "relationship": "Open (uncredited) one-level pruned-Merkle climb characterisation. Its only siblingIn conjunct is the present-pair beside round trip; it does not state the missing-pair default, first-match shadowing of duplicates, append laws, or the unconditional parity-pair dichotomy proved here."
+    }
+  ],
+  "research_direction": "leanVM pruned Merkle opening lookup semantics: exact behaviour outside the paired, in-range envelope.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Transcript.lean",
+        "title": "leanVM verifier transcript (Lean)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imported definition supplies the reference semantics used unchanged in the theorem.",
+        "priority_evidence": "Policy v7 pin LeanVM b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Read the pinned siblingIn definition in Statement/Verifier/Transcript.lean. Full-text scan of the credited research branch (409 submissions and 370 artifacts, refreshed by scanning the 74+74 records credited since for 483+444 total) and a fresh 306 open pull request sweep found no missing-pair, first-match shadowing, append, or parity-pair statement for siblingIn; the one open siblingIn hit (PR #984) states only the present-pair beside round trip, and credited uses sit inside larger opening results under pairing or position hypotheses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-siblingin-missing-pair-default-first-match.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: Contribution.result, importing Statement.Verifier.Transcript."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved the exact lookup dichotomy and checked a core replica in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof over the unchanged pinned siblingIn definition, prepared with AI assistance. Statement and proof are original to this submission."
+  },
+  "limitations": "Exact characterisation of the pinned siblingIn lookup only. It does not prove openWith acceptance, Merkle binding or completeness, and it makes no claim that any caller actually supplies a missing or duplicated pair; framing is exact characterisation of the pinned model, not a newly reported spec bug."
+}
