@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact LeanVM opcode decoding: ofNat saturation, injectivity and surjectivity",
+  "claim": "For every natural n, LeanVM Opcode.ofNat n = Opcode.keccak exactly when 5 <= n; the six decodings Opcode.ofNat a for a < 6 are pairwise distinct, so Opcode.ofNat is injective below six; and every opcode is reached by Opcode.ofNat n for some n < 6.",
+  "novelty": "Complete exact decoding law for the pinned LeanVM Opcode.ofNat at every natural: saturation at keccak exactly from five upward with sharp boundary at five, injectivity of the six decodings below six, and surjectivity onto all six opcodes from below six. Duplicate search 2026-12-25, status 200 incomplete_results false, paged full per_page=100: verified-ethereum search \"Opcode.ofNat\" total 0, \"opcodeOfNat\" total 0, \"Opcode.busCode\" total 3 (closed #3040 opcode bus-code distinctness and recovery, closed #4106 bytecodeWords opcode column, closed #724 instruction encoding slot 3 bus code). None states the ofNat saturation iff, injectivity below six, or surjectivity proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3040",
+      "relationship": "Closed opcode bus-code classification: six busCode values g^0..g^5 pairwise distinct and recovery from bus code. It does not state Opcode.ofNat saturation, injectivity below six, or surjectivity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/724",
+      "relationship": "Closed instruction encoding: sixteen slots determine the instruction and slot 3 is the opcode bus code. It does not state the Opcode.ofNat decoding law proved here."
+    }
+  ],
+  "research_direction": "LeanVM ISA opcode encoding: exact decoding laws for the pinned Opcode.ofNat enumeration.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3040",
+        "title": "leanVM opcode bus codes are exact",
+        "authors": [
+          "LeanVM contributors"
+        ],
+        "relationship": "Nearest prior opcode record; the imported Opcode.ofNat definition is proved here unchanged.",
+        "priority_evidence": "Pinned Opcode.ofNat definition predates this proof; nearest prior record #3040 covers bus codes only."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned LeanVM Opcode.ofNat definition. Duplicate search \"Opcode.ofNat\" total 0 and \"opcodeOfNat\" total 0 on 2026-12-25."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-opcode-ofnat-exact-codec.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: Contribution.result, importing Spec.Prover.Witness."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved the exact opcode decoding law and checked the proof in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof of the exact Opcode.ofNat saturation, injectivity and surjectivity law over the unchanged pinned LeanVM definitions, with duplicate search and local Lean 4.36.0 verification."
+  },
+  "limitations": "Exact decoding law for the pinned LeanVM Opcode.ofNat model only. It does not prove bus-code distinctness, instruction-slot encoding, execution, or any soundness claim."
+}
