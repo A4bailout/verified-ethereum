@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Every optimal leanVM WHIR tree retirement discipline is forced: peak two iff exact retirement times",
+  "claim": "For every pinned leanVM WHIR ladder (Whir.ladder at ce9d18fe) with at least two levels and every retirement-time function r for its trees, where tree i is committed at step 2i, opened at step 2i+3 (successor committed before the current tree is opened) and retired only after opening, so 2i+3 < r i: no three trees are ever simultaneously live iff r i = 2i+4 for every i with i+2 below the ladder length. Peak live trees at most two therefore forces the retirement time of every tree except possibly the last two exactly; the two-slot capacity is not one discipline choice among many but the unique optimal timing, and any later retirement of an earlier tree makes three trees live at step 2i+4.",
+  "novelty": "Credited #5545 limitation quoted: \"The capacity is the maximum number of pending (Tree, row width) records held by the producer in the stated single-build FIFO discipline. Rebuilding, retaining partial trees or changing the protocol could give other tradeoffs.\" This changes the question from the capacity of that one FIFO discipline to a classification of all retirement disciplines on the pinned ladder schedule: peak at most two iff retirement times are forced exactly, r i = 2i+4, priced capacity two against ladder length in the root. Nearest credited #5545 proves FIFO attains two and one slot cannot; it does not classify other disciplines or prove optimal timing unique. Duplicate search 2026-12-26, incomplete=false: retirement discipline uniqueness, all disciplines FIFO capacity, and Whir.ladder retirement peak each total 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5545",
+      "relationship": "Credited FIFO two-live-tree producer and sharp one-slot lower bound; limitation quoted in novelty. Does not classify all retirement disciplines or prove optimal timing unique."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Parameters.lean",
+      "relationship": "Pinned Whir.ladder definition whose length indexes the trees in the root statement."
+    }
+  ],
+  "research_direction": "Optimal leanVM WHIR tree retirement discipline classification",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5545",
+        "title": "leanVM can produce the same proof with two live trees, and every deployed WHIR ladder needs both under FIFO retirement",
+        "authors": [
+          "verified-ethereum contributors"
+        ],
+        "relationship": "Credited limitation source; all-disciplines classification is new.",
+        "priority_evidence": "Merged credited record before this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Parameters.lean",
+        "title": "leanVM WHIR parameters and ladder",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned ladder declaration used in the root.",
+        "priority_evidence": "Present in the pinned upstream tree at ce9d18fe."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-retirement-discipline-uniqueness.json",
+    "reproduce": "pnp check research/submissions/leanvm-whir-retirement-discipline-uniqueness.json --lean (no dependencies; VRetireAll.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93a138dff5c2c45a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof statement and packaging by the submitting agent.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Timing is the stated discrete schedule: commit at 2i, opening at 2i+3, retirement after opening. Rebuilding, retaining partial trees, changing the protocol schedule, byte counts and allocator overhead are not covered. The last two trees' retirement times are not forced by the peak-two condition."
+}

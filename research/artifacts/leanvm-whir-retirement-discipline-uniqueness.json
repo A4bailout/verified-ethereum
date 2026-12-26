@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Spec.Prover.Prove"
+  ],
+  "theorem": "VRetireAll.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\nnamespace VRetireAll\n\ntheorem result :\n    ∀ (μ R : Nat) (levels : List LeanVM.Parameters.Whir.Level),\n      LeanVM.Parameters.Whir.ladder μ R = some levels →\n      2 ≤ levels.length →\n      ∀ r : Nat → Nat,\n        (∀ i, i < levels.length → 2 * i + 3 < r i) →\n        ((∀ t a b c, a < b → b < c → c < levels.length →\n            ¬ ((2 * a ≤ t ∧ t < r a) ∧ (2 * b ≤ t ∧ t < r b) ∧\n               (2 * c ≤ t ∧ t < r c))) ↔\n          ∀ i, i + 2 < levels.length → r i = 2 * i + 4) := by\n  intro μ R levels _ hlen r hr\n  constructor\n  · intro hpeak i hi\n    have hri := hr i (by omega)\n    have hri1 := hr (i + 1) (by omega)\n    have hri2 := hr (i + 2) hi\n    by_cases hgt : 2 * i + 4 < r i\n    · exact absurd ⟨⟨by omega, hgt⟩, ⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩\n        (hpeak (2 * i + 4) i (i + 1) (i + 2) (by omega) (by omega) hi)\n    · omega\n  · intro hforced t a b c hab hbc hc hlive\n    obtain ⟨⟨ha1, ha2⟩, -, ⟨hc1, -⟩⟩ := hlive\n    have hra := hforced a (by omega)\n    omega\n\nend VRetireAll\n"
+}
