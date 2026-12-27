@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM countReads: pair-probe family certifies iff it covers every pair, n(n+1)/2 minimal",
+  "claim": "At leanVM ce9d18fe, VProbeMin.result classifies pair-probe families for Spec.Prover.Witness countReads. For a lane-distinct address list D and any family P of ordered address pairs, the following are equivalent: (1) for all index maps, log sizes and starting counters, agreement on every probe [x,y] with x,y in D and P x y implies agreement of emitted counters on every finite stream from D and every common output prefix; (2) P covers every unordered pair in D, loops included: P x y or P y x for all x,y in D. Hence n(n+1)/2 pair probes are necessary and sufficient for n addresses and no single probe can be dropped.",
+  "novelty": "Credited #5400 limitation quoted exact: \"The test count is elementary arithmetic for finite domains, with no claim of minimality.\" #5400 proves the full pair family sufficient and counts N(N+1)/2 probes. This root changes the question from one sufficient family to classification of all pair-probe families P: for lane-distinct D, P certifies every countReads stream for all index maps, log sizes and counters iff P covers every unordered pair in D, loops included. Priced consequence: exact minimum n(n+1)/2 probes, every probe necessary, sharp merge-versus-split witnesses for a missing pair and present-versus-absent index for a missing loop, differing outputs [1,g] versus [1,1]. Duplicate search totals 1/0/1/0/1 incomplete=false, only #5400 relevant, no minimality rival.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5400",
+      "relationship": "Credited full pair-probe sufficiency; limitation quoted in novelty states no claim of minimality."
+    }
+  ],
+  "research_direction": "Exact minimum pair-probe family for leanVM witness counter logs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5400",
+        "title": "leanVM witness countReads: one ordered probe per unordered address pair certifies all emitted counter logs",
+        "authors": [
+          "verified-ethereum contributors"
+        ],
+        "relationship": "Credited limitation source; all-families minimality classification is the new step.",
+        "priority_evidence": "Merged credited record before this submission; limitation quoted exact in novelty states no claim of minimality."
+      }
+    ],
+    "discovery_basis": "Anchor written before build 2026-12-27: credited #5400 limitation quoted exact, question changed from one sufficient full pair family to classification of all pair-probe families, exact minimum n(n+1)/2 priced in root. Built locally first, canonical 3886, evidence modelled about 17886, triviality pred 0/1, compile exit 0 unwrapped and checker-wrapped, axioms propext/Classical.choice/Quot.sound, imports 1, duplicate search only on measured candidate totals 1/0/1/0/1 incomplete=false. Root uses upstream countReads and K declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-countreads-probe-family-minimal.json",
+    "reproduce": "pnp check research/submissions/leanvm-countreads-probe-family-minimal.json --lean (no dependencies; VProbeMin.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, proof and record produced by an AI agent for the wallet holder, who directed the submission. No dependencies."
+  },
+  "limitations": "Pair-probe families only: longer test streams, singleton tests and adaptive testing are not classified. Lane-distinct addresses only; equal-lane addresses are identified by gLogIn and need no separate pair probe. Emitted counters only, no final-array or external-reference claim."
+}
