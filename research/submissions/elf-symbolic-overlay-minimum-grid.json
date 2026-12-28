@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Find a shortest x64 symbolic write overlay using only endpoints",
+  "claim": "For any list of symbolic writes, some duplicate-free sublist preserves the actual firstOverlap record and, under any common newer write prefix, the loadSym expression for all regions, offsets and widths. Exactly the following records survive. For each original write w, try a start a of zero or the end of any original write. Keep w if it wins a firstOverlap query in its region at a with natural width w.off + 1 minus a. The sublist has minimum length even among non-sublists that preserve all firstOverlap answers.",
+  "novelty": "This reduces a universal set of overlay queries to at most m(m+1) tests for a history of length m, independent of address magnitudes. The start snaps down to the last earlier end. The right edge can shrink to the smallest edge still meeting the winner. The proof covers the actual strict comparisons even at width zero. It also proves simultaneous thinning without reordering and exact syntactic load preservation, needed by the indexed store fallback.",
+  "research_direction": "Exact compaction of the leanVM Elf symbolic executor's write history",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4753",
+      "relationship": "Gives first-hit and shadowing decompositions per access. Does not give the finite global witness grid or a simultaneous minimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5349",
+      "relationship": "Describes the value of an indexed slot store. Its untouched slots use the load expression preserved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5557",
+      "relationship": "Admission of indexed accesses is a separate precondition. This result preserves the expression once an access is placed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5016",
+      "relationship": "Bounds and extraction for initial memory do not eliminate the later symbolic Write list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5577",
+      "relationship": "Selects a greatest concrete Kraken store sublog reaching a target. Here the observational interface is every symbolic winning record, including width zero, and the minimum competes against arbitrary histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4207",
+      "relationship": "Both arguments charge visible records. Hint keys are single program counters. The interval and zero-width probes here require a different global visibility criterion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5777",
+      "relationship": "The ordered replay log there records writes for concrete memory trials. This grid classifies overlap in a symbolic executor without executing the program."
+    }
+  ],
+  "limitations": "The minimum concerns exact winning Write records, a stronger interface than expression equality or evaluated bytes. No uniqueness of order, runtime improvement or hardware equivalence is claimed. A test invokes a list scan. Keep the first occurrence of each distinct winning value when implementing compaction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+        "title": "Elf symbolic execution",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "firstOverlap selects loadSym's fast path. slotWrite and slotLoad consume the returned syntax.",
+        "priority_evidence": "Public revision ce9d18fe2679781bd3e575182234dc4372b176ea pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/elf/Elf/X64/Sym/Basic.lean",
+        "title": "Symbolic byte lookup",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "findWrite is recovered from unit queries to justify the assembly path.",
+        "priority_evidence": "Public revision ce9d18fe2679781bd3e575182234dc4372b176ea pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf-symbolic-overlay-minimum-grid.json",
+    "reproduce": "Run pnp check research/submissions/elf-symbolic-overlay-minimum-grid.json --lean with the pinned policy. Select Overlay.gridMinimum."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
