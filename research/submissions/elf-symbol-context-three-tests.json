@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM ELF symbol seeding has a complete three-probe contextual replacement test",
+  "claim": "For any File, two symbol slices, one fixed workload of request names and fixed entry hints, compare the full ordered seed maps on that workload with three right suffixes (empty, all preferred-name markers at value 0, all at 1). Those three equalities are necessary and sufficient for equal ordered seed maps in all left and right symbol contexts on every list over the workload names. The fold implements the preferred-then-plain File.findSym seeding stage used by both discovery loops.",
+  "novelty": "Extract the individual observations from complete ordered outputs despite hints, duplicates and later writes. The packed markers force each preferred lookup, even when a marker also names another plain query. Two sentinels distinguish a preferred winner from a plain fallback at the very same address. This recovers the priority state needed under both left and right splices. No unbounded family of request orders or separate marker runs per name is required.",
+  "research_direction": "leanVM ELF layout discovery and deterministic symbol-table preprocessing",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3677",
+      "relationship": "Characterizes a first eligible hit for a single lookup. It does not give an observation basis under arbitrary splices and fallback."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5116",
+      "relationship": "Illustrates shadowing for a fixed table. We retain first-hit order without a uniqueness premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5193",
+      "relationship": "Concerns classifications ignored by the selector. Here symbol acceptance is unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5643",
+      "relationship": "Concerns a later Arm fallback pass, not the initial symbol stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5866",
+      "relationship": "Our earlier finite test suite identifies independent bounded stream-pop behavior. It does not recover shadowed priority from global marker tables, invert an ordered seed map or prove splice stability."
+    }
+  ],
+  "limitations": "Only the initial symbol stage, expressed as a pure fold, is proved. The subsequent discovery passes, parse reachability of arbitrary tables, executable validity and speed are outside the theorem. Neither the number of tests nor their cost is claimed optimal.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/Binary/Elf64.lean",
+        "title": "ELF File.findSym",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Both priority levels call this unchanged byte-based lookup.",
+        "priority_evidence": "Public revision ce9d18fe2679781bd3e575182234dc4372b176ea pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "title": "discoverX64ElfLayout",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The initial function-map loop supplies the hint and fallback semantics.",
+        "priority_evidence": "Public revision ce9d18fe2679781bd3e575182234dc4372b176ea pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/Arm/BinaryBridge.lean",
+        "title": "discoverArmElfLayout",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The same initialization pattern is used by the Arm layout builder.",
+        "priority_evidence": "Public revision ce9d18fe2679781bd3e575182234dc4372b176ea pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation against indexed public PRs and the closest accessible submissions. No priority is claimed for the underlying mathematics. Coverage is limited by public indexing and terminology."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf-symbol-context-three-tests.json",
+    "reproduce": "Run pnp check research/submissions/elf-symbol-context-three-tests.json --lean with the pinned policy. Select SeedContext.threeTests."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the Lean proof, the independent use example and the submission draft."
+  }
+}
