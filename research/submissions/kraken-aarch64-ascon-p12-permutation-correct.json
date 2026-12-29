@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: a looped scalar routine computes the Ascon-p[12] permutation, for every input state and code layout (formal)",
+  "claim": "Over the pinned upstream Kraken AArch64 semantics imported from Kraken.AArch64.OmniSemantics (Kraken@6930e39c; no transcribed definitions and no candidate definitions in the root statement, abbreviations are quantified functions with defining equations), Contribution.result proves: for every code layout, every initial machine state with x16 = h (state pointer) and x30 = ra, and every state family S of 64-bit words (S t .X0-.X4 = the five Ascon state words after t rounds, S t .X5 = the round constant c_t = 0xf0 - 15*t, S t .X6 = ones, S t .X7 = -15) satisfying for t < 12 the Ascon-p round recurrence (x2 ^= c_t; x0 ^= x4, x4 ^= x3, x2 ^= x1; bitsliced 5-bit S-box t_i = ~x_i & x_{i+1}, x_i ^= t_{i+1}, then x1 ^= x0, x0 ^= x4, x3 ^= x2, x2 = ~x2; linear diffusion x_i ^= ror(x_i,a_i) ^ ror(x_i,b_i) with (a,b) = (19,28),(61,39),(1,6),(10,17),(7,41)), if the five state words S 0 .X0-.X4 and a quantified pad word are stored as 8-byte little-endian lanes at h (48-byte window), then executing the 50-directive program (3 ldp loading state+pad; movz/sub building ones, c=0xf0, -15 and counter 12; loop: 36-instruction round body; add c -= 15; sub w18,w18,1; cbnz w18,loop; 3 stp storing state+pad; ret x30) under Eventually (straightlineStep ex) reaches pc = ra with S 12 .X0-.X4 and the pad word stored at h, every memory byte outside the 48-byte state window unchanged, and x16 = h. With S the Ascon-p state evolution (NIST SP 800-232; round constants 0xf0,0xe1,...,0x4b and diffusion rotations exact in the program, no quantified table) this is the Ascon-p[12] permutation, the 320-bit permutation underlying Ascon-AEAD128/Hash256/XOF128/CXOF128. Final temp registers, SP and status are not claimed.",
+  "novelty": "Fresh all-state search 2026-12-29: 'ascon' returns 4 PRs (#5337 open single-round frontier, #5267 SipRound loose match, #5671 Noekeon, #5488 Goldilocks), 'ascon permutation' returns 2 (#5337, #5671), and the slug returns 0 in any state; slug absent from research (404 for both bundle files). pnp bricks --symbol ascon matched 1/309, the sole match PR #372 being a substring false positive ('ascon' in GasConformance), so no credited Ascon brick exists. The nearest prior art #5337 (open, unmerged, updated 2026-12-27) is a single-round exact-frontier classification of a 28-instruction EOR/BIC/ORN sequence (fiber singleton, surjective) with no loop, no load/store state framing and no 12-round constant sequence; this submission proves the full looped 12-round permutation routine with memory framing for every state and layout, a different statement and program. Credited routine family #4997 (Keccak), #5250 (SHA-512), #5468 (RIPEMD-160), #5960 (Speck128/128), #6085 (SIMON128/128) and #6197 (LEA-128) covers other algorithms; Ascon-p[12] (NIST SP 800-232 lightweight-crypto permutation) is a distinct algorithm and statement, not a re-anchoring of a credited brick composition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5337",
+      "relationship": "Open unmerged Kraken AArch64 Ascon single-round exact-frontier classification (28-instruction EOR/BIC/ORN, fiber singleton, surjective); this submission proves the full 12-round looped permutation routine with constant sequence, load/store framing and layout quantification, a different statement and program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6085",
+      "relationship": "Credited Kraken AArch64 SIMON128/128 routine-correctness bundle; statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing) and generic 64-bit AArch64 step lemmas followed, substance disjoint (SIMON vs Ascon-p[12])."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6197",
+      "relationship": "Credited Kraken AArch64 LEA-128 routine-correctness bundle; loop/framing pattern followed, different algorithm (32-bit ARX block cipher vs 64-bit-word Ascon permutation), different program and recurrences."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (Ascon-p[12] permutation on AArch64).",
+  "provenance": {
+    "discovery_basis": "Routine-correctness shape credited in PR #4997 (Keccak AArch64), #5250 (SHA-512 x86-64), #5468 (RIPEMD-160 AArch64), #5960 (Speck128/128 AArch64), #6085 (SIMON128/128 AArch64) and #6197 (LEA-128 AArch64); Ascon-p[12] AArch64 selected after novelty audit 2026-12-28 and refreshed 2026-12-29 (slug 0 all-state and 404 on research, bricks ascon only a GasConformance substring false positive, nearest prior art #5337 single-round frontier still open unmerged); program designed as a single 12-round scalar loop, simulation-checked against a reference implementation (zero-state anchor, Ascon-Hash256 IV state and 2000 random states, routine == reference == table) before formalization.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2026-12-29.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-ascon-p12-permutation-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally exit 0, sorry 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped mirror compile exit 0 with the same axioms; canonical statement render 29589 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "limitations": "Routine correctness for this specific 50-directive program under Kraken's AArch64 straightlineStep semantics only: the state family S is quantified subject to the Ascon-p round recurrence and round-constant sequence (the reference simulation anchors are instances, not separately proved), the sixth 8-byte lane is a quantified pad word loaded and stored unchanged so the proved window is 48 bytes, final temp registers, SP and status are not claimed, and no AEAD/hash mode, side-channel, timing or real-hardware claim is made.",
+  "attribution": {
+    "wallet": "0xcd0c41cb10Fb47609Ac855f39e2CCa02cd978E88",
+    "contributions": "Candidate selection, novelty audit, program design/simulation, proof and submission draft by Muse Spark (Meta AI) via Muse for Septian (septiannur); combined Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  }
+}
