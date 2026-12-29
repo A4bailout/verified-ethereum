@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM RPM conditional guessing probability equals optimal guessing strategy exact frontier (formal)",
+  "claim": "For the pinned leanVM random-permutation model (Security.Probability at leanVM ce9d18fe2679), where a game run leaves a coin computation and Rpm.Pr measures event probabilities in Rat, and for QuantumFoundations at 5ecbeec205ce: for every finite nonempty transcript type α and value type β and every coin computation c : Rpm.Coins (α × β), with no hypotheses, Quantum.condGuessProb of the exact outcome distribution (fun q => (Rpm.Pr c (fun r => r = q) : ℝ)) equals the supremum over all deterministic guessing strategies g : α → β of (Rpm.Pr c (fun q => q.2 = g q.1) : ℝ). The first coordinate is what the adversary sees (public transcript / challenge context), the second what it must guess (grinding response, Fiat-Shamir challenge answer, hash-signature randomness); hence Quantum.condMinEntropy of the RPM outcome distribution is exactly -log₂ of the optimal guessing success probability, so conditional-min-entropy accounting for RPM adversaries prices guessing exactly, with no slack in either direction.",
+  "novelty": "The first identification of QuantumFoundations conditional guessing probability / conditional min-entropy with an operational quantity of the leanVM RPM: prior VE results measure RPM events with Rpm.Pr but never mention condGuessProb, condMinEntropy, minEntropy or guessProb (all zero hits in verified-ethereum), and the QuantumFoundations min-entropy results credited in the sibling post-quantum-signatures track are stated over abstract joint vectors with hypotheses, not over the RPM outcome distribution and not as the exact supremum of adversary guessing strategies. The proof needs the RPM event probability decomposed over outcomes (Pr c p = sum over a satisfying p of Pr c (= a)) and Pr ≤ 1, facts QuantumFoundations alone does not know.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #3436 (closed): RPM probability exact frontier",
+      "relationship": "Exact Rpm.Pr algebra inside the RPM; no QuantumFoundations entropy or guessing quantity."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #3170 (closed): exact leftover-hash frontier over pinned QuantumFoundations",
+      "relationship": "Sharpened expectedCollision/hashStatDist bounds for abstract hash families; no RPM distribution, no condGuessProb, bound shape rather than operational guessing equality."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #2364 (closed): WHIR Fiat-Shamir deterministic challenge extraction exact entropy frontier",
+      "relationship": "Core-Lean entropy counting for deterministic extraction; no QuantumFoundations condGuessProb and no RPM coin computation."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6352 (open): RPM probability equals VCVio prEvent",
+      "relationship": "Probability conformance to VCVio for coin computations; distinct QuantumFoundations conditional-guessing characterization for joint outcomes."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #2586: QuantumFoundations PrivacyAmplification/MinEntropySplit joint distribution",
+      "relationship": "Sibling-track result over an abstract joint vector p with hypotheses; not anchored to Rpm.Pr and not the optimal-strategy supremum for an RPM computation."
+    }
+  ],
+  "research_direction": "leanVM Security adversary guessing: exact operational form of QuantumFoundations condGuessProb/condMinEntropy over the RPM outcome distribution.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-check dedup 2026-12-29: GitHub repo:MuncleUscles/verified-ethereum slug 0, theorem condGuessProb_rpm_pr_eq_iSup 0, minEntropy 0, guessProb 0, condGuessProb 0, condMinEntropy 0, condGuessProb Rpm 0 (collisionProb/hashStatDist 1 = closed #3170 disclosed, min-entropy 1 = closed #2364 disclosed); research artifacts/submissions slug both 404; bricks live index generated 2026-12-29T08:09:58Z (7046 total, 1442 VE) minEntropy/guessProb/condGuessProb 0 in VE (5/5/1 in sibling post-quantum-signatures), QuantumFoundations 1 in VE; credited slugs 589 entropy/minentropy/guessprob/quantum all 0. Pin: policy v7 hash 89c69349, leanVM ce9d18fe2679, QuantumFoundations 5ecbeec205ce, imports inside policy prefixes Security/QuantumFoundations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rpm-condguessprob-optimal-guessing-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 --trust=0 exit 0 zero warnings, axioms propext/Classical.choice/Quot.sound, plain and wrapped B_ forms against true pinned oleans (Security.Probability and Spec.Keccak compiled from leanVM ce9d18fe sources; QuantumFoundations.MinEntropy/MinEntropySplit compiled from pinned 5ecbeec2 sources); no sorry/native_decide/bv_decide/match_/splitter/_private/unfold in body or proof constants, root statement zero self-definitions, fixed tactics simp/aesop/decide/tauto do not close it."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after slug, GitHub, bricks and credited-slug sweeps of the QuantumFoundations min-entropy stack against the leanVM RPM; stated and proved the exact condGuessProb equals optimal guessing strategy supremum characterization anchored to Rpm.Pr."
+  },
+  "limitations": "The characterization is for a single joint coin computation with finite nonempty coordinates and deterministic guessing strategies; randomized strategies cannot beat the supremum by the same bound but are not separately formalized, and applying it to a concrete Security game still requires exhibiting that game outcome as such a coin computation."
+}
