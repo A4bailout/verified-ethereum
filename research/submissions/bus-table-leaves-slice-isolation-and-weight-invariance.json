@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Column-slice isolation and coordinate-weight truncation invariance for tableTabA, pushTabA, and pullTabA in Spec.Prover.Bus",
+  "claim": "For leanVM's executable bus-phase leaf builders in Spec.Prover.Bus (zero credited hits on busRowOf, tableTabA, stateTabA, pushTabA, and pullTabA, zero candidate-defined symbols in the public statement): (1) proves tableTabA depends strictly on w.take b.coordinates.length (weight truncation invariance); (2) proves tableTabA is isolated to columns [globalColumnBases[b.owner], globalColumnBases[b.owner] + width) and active rows < b.rows; and (3) lifts both isolation laws to pushTabA and pullTabA table blocks.",
+  "novelty": "Spec/Prover/Bus.lean defines busRowOf, tableTabA, pushTabA, and pullTabA with zero prior credited PRs proving column-slice isolation or coordinate-weight truncation invariance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Prover/Bus.lean",
+      "relationship": "Defines busRowOf, tableTabA, stateTabA, pushTabA, and pullTabA; this theorem proves their column-slice isolation and weight truncation invariance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/tree/research",
+      "relationship": "Zero credited PRs reference busRowOf, tableTabA, stateTabA, pushTabA, or pullTabA."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Verifier/Bus.lean",
+      "relationship": "Defines BusBlock and coordinate evaluation consumed by tableTabA."
+    }
+  ],
+  "research_direction": "Formal soundness and non-interference of leanVM's bus-phase leaf construction.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Prover/Bus.lean",
+        "title": "leanVM Spec/Prover/Bus.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the executable bus-phase leaf builders.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe in verified-ethereum Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of Spec/Prover/Bus.lean showed zero formal proofs of column-slice isolation or coordinate-weight truncation invariance for tableTabA, pushTabA, or pullTabA."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bus-table-leaves-slice-isolation-and-weight-invariance.json",
+    "reproduce": "open-agent check research/submissions/bus-table-leaves-slice-isolation-and-weight-invariance.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdFe22784E10dD65Abd40F4f82C619D360bff5467",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves tableTabA weight truncation invariance, column-slice isolation across active rows, and lifts to pushTabA and pullTabA table blocks."
+  },
+  "limitations": "Covers the table blocks of pushTabA and pullTabA; does not re-prove the GKR tree reduction or stacked array layout."
+}
