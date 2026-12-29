@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanDA cell transfer: binary tensor plan for batched exact two-limb erasure reconstruction",
+  "claim": "There exist binary-coefficient input and output matrices for a 128-symbol LeanDA cell with 3^7 = 2187 middle coordinates. For every triple of native cell indices, the sum over middle coordinates of output and both input coefficients equals the XOR-indexed transfer tensor. For all native padded cells, row indices, source-column lists, and weights, simultaneously for both limbs, the factored calculation (sum lifted-weight times lifted-symbol products across sources, then project) exactly equals the direct XOR-indexed weighted sum at every target offset. The coefficient matrices are shared across rows, limbs and weight tables. The constructive tensor algorithm uses 2187 rather than 16384 products per source, target cell and limb; since the linear transforms have binary coefficients, they are implemented by XORs. This is an operation-count consequence of the factorization, not an absolute lower bound or an end-to-end Rust decoder claim.",
+  "novelty": "Prior #3958 already proves interpolation on any 64 correct source columns via an XOR-indexed weighted sum, reusing a 128-element weight vector across rows and limbs. We attribute that recovery identity and do not claim it. Here the new algorithm factors the full 128-output XOR transfer by recursively splitting the binary indices, three branches per bit, then sums all source products in lifted coordinates before projecting. The Lean proof constructs binary matrices and establishes the full three-index identity and the native batched cell-transfer equality, not just one-bit algebra. #4762 addresses identifying unknown corrupted columns; this result only accelerates transfer once a correct source mask and weights are given. Independent C++ tests with the pinned field modulus, 10,000 carry-less product reference comparisons, three 64-column masks, and full-degree 8191 polynomial evaluations gave 122,880 identical output lane comparisons including the random tensor tests. Four rows and all 64 missing cells took 1.510 s direct vs 0.262 s factored on the test CPU with lift construction included; weight computation common to both is excluded. Per-target multiplication work is reduced 86.65%, with about 10 MB extra lift storage for this batch.",
+  "limitations": "The pin explicitly has no Rust erasure decoder or Lean encoder specification (formal/LIMITATIONS.md). We prove an accelerated evaluation of the already credited erasure interpolation formula applied to native padded cells; correctness of the Lagrange weights and polynomial decoding is prior work, not re-proved here. The separate C++ replay implements the pinned binary field arithmetic and evaluates independent polynomials; it does not modify or execute LeanVM Rust. Timings are isolated synthetic comparisons, not production, and exclude common weight generation. Theoretical multiplication counts exclude additions, allocation and memory traffic. No security claim, decoding with unknown damaged cells, or optimality among all circuits is made. Extra storage can be traded against re-lifting; the benchmark processes one target plan at a time.",
+  "research_direction": "IV-D LeanDA: exact native cell-transfer factorization and batched interpolation evaluation with a shared binary tensor plan.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3958",
+      "relationship": "Prior 128-word XOR-indexed weights, exact recovery and source exchange. The new transform accelerates this credited identity rather than claiming it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4762",
+      "relationship": "Prior shared polynomial locator and transfer after identifying a correct source mask; this construction accelerates only the transfer, not error location."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3785",
+      "relationship": "Prior erasure threshold and unique completion; no new threshold is claimed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanDa.lean",
+      "relationship": "Pinned native Symbol, Cell, paddedCell, column and field geometry used in the final theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Field.lean",
+      "relationship": "Pinned K arithmetic and irreducible polynomial; compared against an independent bit-by-bit multiplication."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Records absence of a Lean encoding/cell-opening specification. The contribution is limited to actual cell-transfer evaluation, not a claim of fully closing encoding or opening."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned LeanDA cell interface and prior verified transfer formula. Derived the binary tensor decomposition and explicit source accumulation, then independently checked it against direct XOR-indexed sums and full-degree polynomial samples."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-cell-transfer-tensor.json",
+    "reproduce": "Run pnp check research/submissions/leanda-cell-transfer-tensor.json --lean. For the independent C++ replay extract the marked comment in the artifact source to batch.cpp and compile with g++ -O3 -mpclmul -msse4.1 -std=c++17 batch.cpp -o batch; run ./batch on an x86-64 CPU with carry-less multiplication. Assertions compare all outputs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Constructed and checked the exact binary tensor factorization, proof of batched native cell equality, and independent performance/reconstruction replay; prior interpolation weights and recovery identity attributed to #3958."
+  }
+}
