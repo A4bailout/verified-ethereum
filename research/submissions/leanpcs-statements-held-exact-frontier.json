@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS statements-held exact frontier: raw pool contributes at most one declared statement and vanishes outside 1 to 16 claims (formal)",
+  "claim": "Contribution.result determines the exact held-statement frontier of the leanPCS component of NodeRelation at the pinned leanVM commit 10faa2fc (Security.GuestSoundness LeanPcsStatementsHeld, consuming LeanPcs.statement and LeanPcs.maxClaimsPerStatement=16 from Spec.Schemes.LeanPcsVerifier): for every node statement and witness satisfying LeanPcsStatementsHeld, (1) the declared leanPCS statements number at most (1 if the witness carries 1 to 16 raw leanPCS claims, else 0) plus the total declared in the children's statements; (2) at 0 or at least 17 raw claims the raw pool contributes nothing: declared length and every declared multiplicity are bounded by the children's pool alone; (3) a childless node declares either no leanPCS statement or exactly the singleton raw statement LeanPcs.statement of its claims in order; (4) attaining one more than the children's total forces the 1-to-16 admission window. The 0 and 17 boundaries are sharp: outside them no raw statement exists to hold, however many opening proofs verify.",
+  "novelty": "Duplicate sweep 2026-12-30, three gates: (1) credited verified-ethereum research submissions (1494 slugs on research) contain no statements-held/held slug; nearest leanpcs slugs are claim-wire/ood/gabidulin families. (2) Live bricks index for verified-ethereum (1451 indexed bricks): LeanPcsStatementsHeld, StatementsHeld and leanpcs-statements-held matchedCount 0. (3) GitHub PR search (open+closed) in MuncleUscles/verified-ethereum: LeanPcsStatementsHeld 0, StatementsHeld 0, 'statements held' 0, 'held statements' 0, maxClaimsPerStatement 0. Nearest prior work: merged #3536 (IsSubMultiset multiplicity frontier with SignatureClaimsHeld holder bounds), open #5133 (assemble guarantees SignatureClaimsHeld/DaDigestHeld), open #6406 (LeanPcs.statement admission iff 1 to 16 claims, preimage binding), open #6417 (ladder admission). None states what LeanPcsStatementsHeld forces on the declared list: the at-most-one raw contribution, its vanishing at 0/17+ claims, the childless empty-or-singleton classification, or equality forcing admission.",
+  "prior_art": [
+    {
+      "reference": "leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 formal/Security/GuestSoundness.lean LeanPcsStatementsHeld, NodeRelation; formal/Spec/Schemes/LeanPcsVerifier.lean LeanPcs.statement, maxClaimsPerStatement",
+      "relationship": "Upstream defines the held condition and the raw statement with no theorem bounding the declared list. It does not state the at-most-one/vanishing/childless classification proved here."
+    },
+    {
+      "reference": "verified-ethereum merged PR #3536 (IsSubMultiset exact multiplicity frontier)",
+      "relationship": "Proved count-order/antisymmetry/cons-split for IsSubMultiset and SignatureClaimsHeld holder count/length bounds at an older pin. Different component: signature holders are unbounded raw signatures, with no 1-to-16 admission window, no vanishing raw pool and no childless singleton classification."
+    },
+    {
+      "reference": "verified-ethereum open PR #5133 (assemble guarantees SignatureClaimsHeld and DaDigestHeld)",
+      "relationship": "Positive frontier for two other NodeRelation components from assemble success. It does not treat LeanPcsStatementsHeld or bound declared leanPCS statements."
+    },
+    {
+      "reference": "verified-ethereum open PR #6406 (leanPCS statement exact frontier)",
+      "relationship": "Classifies LeanPcs.statement admission (1 to 16 claims) and preimage binding on the Spec side. It does not compose admission with the Security-side held condition to bound what a node may declare."
+    },
+    {
+      "reference": "verified-ethereum open PR #6417 (leanPCS ladder exact frontier)",
+      "relationship": "Verifier level admission 16 to 32 variables. Different frontier: opening-proof shape, not declared-statement accounting."
+    }
+  ],
+  "research_direction": "leanVM aggregation accounting: exact declared-statement frontier of NodeRelation's leanPCS component",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 (verified-ethereum main open-policy libraries pin for Spec/Security/Bridge, rechecked 2026-12-30; protocol pin 21e342f52b5a8c9f14c94edff15663bc41a33519; intake targetRoots include Security and Spec); LeanPcsStatementsHeld read in formal/Security/GuestSoundness.lean and LeanPcs.statement/maxClaimsPerStatement in formal/Spec/Schemes/LeanPcsVerifier.lean at that commit.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Security/GuestSoundness.lean",
+        "relationship": "Defines pinned LeanPcsStatementsHeld; this contribution proves its exact declared-statement frontier.",
+        "title": "leanVM guest soundness: NodeRelation components (pinned)"
+      }
+    ],
+    "discovery_basis": "Pin-diff sweep 2026-12-30 after leanVM rolled to 10faa2fc: statementWith exact bound already taken by open #6406 and ladder by open #6417, while LeanPcsStatementsHeld (new Security component consuming the new LeanPcs.statement) had zero hits in all three gates. Target chosen as the remaining NodeRelation held component with a sharp admission boundary, avoiding reader/decoder/helper families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-statements-held-exact-frontier.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for hosted verification of Contribution.result; locally the source compiles with Lean 4.36.0 --trust=0 against the pinned Spec/Security closure compiled from pinned sources, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the LeanPcsStatementsHeld target after the pin-diff and three-gate duplicate sweep, formalized and proved the exact declared-statement frontier, and verified locally with Lean 4.36.0 --trust=0."
+  },
+  "limitations": "Honest scope: exact accounting of the declared leanPCS statement list forced by LeanPcsStatementsHeld alone (length bound, 0/17 vanishing, childless empty-or-singleton, equality forcing admission). It does not prove opening-proof soundness, statement preimage binding (open #6406), or that assemble produces a held witness."
+}
