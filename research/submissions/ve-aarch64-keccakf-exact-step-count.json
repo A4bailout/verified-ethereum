@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM rustc AArch64 keccak_f: 3793 Kraken steps to the return PC, each step within its code",
+  "claim": "For any Host placing NativeRustcArm.Common.KeccakF.code at directive k, ArmTime.keccakf_exact_running_time proves 3793 iterations of step1 Host.exe from addrOf k with final PC retOf m0. Before each step the PC equals addrOf p for some directive p in that function. The entry SP is 16-byte aligned and at least 192. Its 192-byte frame below SP, the 200-byte state at X0 and the 192-byte round table are mapped and nonwrapping; the frame is apart from both other regions. The count does not depend on their contents.",
+  "novelty": "The unbounded Eventually contract does not give a numerical cost. We lift Elf.Arm.Sym one-instruction soundness to a counted run with a PC invariant. Labels cost zero and every instruction costs one step. At each back edge we forget lane expressions but retain SP, X17, mapped regions and the two saved words needed to restore the state pointer and return address. Only projections of the symbolic output are checked, not a materialized round term. X17 takes the offsets 0 through 184 by eights, fixing the branch and the count 47 + 24*155 + 26 for the ingested code.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5310",
+      "relationship": "helvb, credited: exact counts and memory confinement for x86-64, including its keccak_f. Same question of time but different code, architecture semantics, loop invariant and simulation; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4508",
+      "relationship": "playfaculty, credited: live stack bounds and per-instruction memory interference for AArch64. Not a dynamic instruction count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4555",
+      "relationship": "AArch64 verifier confinement and exit provenance; our distinction is the numerical step count of the inner routine, not confinement alone."
+    },
+    {
+      "reference": "leanVM@ce9d18fe formal/Proofs/lean_sig_asm/NativeRustcArm/KeccakF/Spec.lean and TCB.md (Time)",
+      "relationship": "keccakF_spec gives functional correctness using Eventually, not an exact number of steps. We use the upstream code and Elf.Arm.Sym, not that proof."
+    }
+  ],
+  "research_direction": "leanVM SphincsAsm AArch64: exact Kraken step count of keccak_f",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read leanVM@ce9d18fe Proofs/lean_sig_asm (NativeRustcArm KeccakF blocks b0/b1/b2, Spec/Keccak) and TCB.md 'Time' gap; Elf.Arm.Sym symbolic executor; ledger/PR dup-scan (evidence index.json 4227 VE entries + gh search) 2026-12-26."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ve-aarch64-keccakf-exact-step-count.json",
+    "reproduce": "pnp check research/submissions/ve-aarch64-keccakf-exact-step-count.json --lean at verified-ethereum protocol da044c0f"
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "OpenClaw AI agents: r28v counted executor and loop proof, r29v projection certificates, verification and text."
+  },
+  "limitations": "An isolated routine of the leanVM signature verifier, not full verifier timing, hardware cycles or side-channel security. PC membership means equality to a directive address, not a unique fetch index. No digest, memory-interference or first-hit claim; no assumption that the return PC differs from internal addresses. Trusts assembly ingestion and Kraken semantics."
+}
