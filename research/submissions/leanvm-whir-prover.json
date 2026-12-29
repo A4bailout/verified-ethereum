@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "research_direction": "IV-D: verify Wave-2 leanVM WHIR prover (whir.rs) directly against pinned Spec.Prover.{Whir, Mle, Ntt} and Spec.Verifier.{Whir, Parameters}.",
+  "title": "leanVM WHIR prover (whir.rs): fused LSB sumcheck, glueTablesA/inducedWeight, NTT=novelEval folded rows, L0 zero-tail truncation, and 128-bit query window",
+  "claim": "Directly over pinned Wave-2 LeanVM.Prover.{prodRound, foldPairsA, dotA, mleA, eqTable, glueTablesA, queryTableA, stackTableA, hatAt, nttTwiddles, ntt, levelWordFast, stackWordFast}, LeanVM.Protocol.Verifier.{polyEval, multilinearEval, eqKernel, eqEval, subspaceAt, novelBasis, novelEval, extRow, foldRow, inducedWeight, sumE, kToNat, eToNat}, and LeanVM.Parameters.Whir.{Admissible, ladder, residualMaxLog} with zero custom definitions in the statement, WhirProver.result verifies crates/prover/pcs/src/whir.rs across six pillars: (1) Fused LSB sumcheck (round_msg_lsb, fold_and_msg_lsb, accumulate_msg_chunks, RoundQuad, fold_adjacent, fold_lsb) matches prodRound and foldPairsA, preserves arbitrary chunk splits (ROUND_CHUNK=2048, FOLD_STAGE=256), satisfies char-2 polyEval q 0 + polyEval q 1 = dotA f b and polyEval q r = dotA (foldPairsA r f) (foldPairsA r b), and enjoys sharp 3-point soundness (with an explicit 2-point collision witness for a forged claim c' != dotA f b); (2) Multi-round fold_rounds and tail_sumcheck preserve mleA (fold_k p alphas) tail = multilinearEval p (alphas ++ tail), satisfy terminal completeness dotA (fold_{k+mu} p) (fold_{k+mu} w) = multilinearEval p * multilinearEval w, and verify OOD eqTable evaluation dotA p (eqTable z) = multilinearEval p z with (eqTable z).toList = eqKernel z; (3) Subspace normalizers satisfy (subspaceAt mu (K.ofBits q))[c] = hatAt c q for c <= mu, c < 64, and glueTablesA lam w [eqTable z, queryTableA mu queries queryWeights] preserves size 2^mu, yields dotA p gt = dotA p w + lam * multilinearEval p z + lam^2 * sum_i qw_i * novelEval p (subspaceAt mu (K.ofBits q_i)), and matches glueLevel's multilinear form w(tail) + lam * eqEval z tail + lam^2 * inducedWeight mu queries queryWeights tail; (4) Fundamental additive NTT = novelEval identity over GF(2^64) (for mu + R <= 64, q < 2^(mu+R), ntt (nttTwiddles (mu+R) mu) mu R msg [q] = sum_c msg[c] * novelBasis (subspaceAt mu (K.ofBits q))[c]), exact deeper-level and L0 folded codeword row equivalence foldRow (extRow (levelWordFast mu k R g q)) rs = novelEval (fold_k g rs) (subspaceAt mu (K.ofBits q)) and foldRow ((stackWordFast mu R stack q).reverse.map ofK) rs = novelEval (fold_6 (stackTableA mu stack) rs) (subspaceAt (mu-6) (K.ofBits q)), L0 zero-tail lane truncation invariance (commit_keeping / LigeroWitness), plus a concrete algebraic witness proving L0 lane reversal is necessary; (5) sample_queries_ordered's 128-bit window over c.c0, c.c1, c.c2 equals (eToNat c >>> (j * d)) % 2^d for all 1 <= d <= 64, j < 192 / d, with a concrete d=21, j=3 boundary-straddling witness; and (6) Every admissible WHIR ladder Whir.Admissible mu R (16 <= mu <= 30, 1 <= R <= 4) yields some levels with >= 3 levels, initial fold 6, total fold <= mu, residual <= 5, and mu_i + logInvRate_i <= 64 at every level.",
+  "novelty": "Prior Wave-1 WHIR prover formalizations (b813e679) targeted the retired crates/stable_prover/pcs/src/whir.rs (Dense/LaneRounds/xmulConsts/levelsA), whereas Wave-2 leanVM@ce9d18fe replaced the WHIR prover with fused LSB multilinear sumcheck (round_msg_lsb/RoundQuad/fold_rounds/tail_sumcheck), additive NTT commitments (ntt/levelWordFast/stackWordFast with L0 lane reversal and zero-tail truncation), glueTablesA/queryTableA weight updates, and 128-bit limb-straddling sample_queries_ordered. This is the first Wave-2 formalization bridging all six algorithmic components of crates/prover/pcs/src/whir.rs directly to Spec.Prover.{Whir, Mle, Ntt} and Spec.Verifier.{Whir, Parameters}—including the first end-to-end formal proof that additive NTT evaluation equals novelBasis expansion (ntt_eq_novelBasis_sum), that folded L0 and deeper codeword rows equal novelEval of the folded polynomial (discharging whir.rs's empirical tests folded_polynomial_matches_the_folded_codeword_rows, truncated_lanes_match_an_explicit_zero_tail, induce_via_ntt_matches_dense, adjacent_round_kernels_match_scalar, and add_scaled_matches_scalar universally), and that all 60 deployed admissible ladders satisfy mu_i + logInvRate_i <= 64—with zero custom definitions in the theorem statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/rust-whir-prover-dense-fold-rounds-equal-foldroundsa.json",
+      "relationship": "Wave-1 formalization of the retired stable_prover Dense/xmul fold rounds at b813e679. Wave-2 whir.rs replaces Dense/xmul with fused LSB multilinear sumcheck (prodRound/foldPairsA/RoundQuad), verified here in Pillars 1-2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/rust-whir-prover-induce-basis-equals-querytablea-inducedweight.json",
+      "relationship": "Wave-1 formalization of stable_prover's induce_basis at b813e679. Here Pillar 3 verifies Wave-2 Spec.Prover.Whir.{glueTablesA, queryTableA} against Spec.Verifier.Whir.{inducedWeight, subspaceAt, novelEval, eqEval} and bridges subspaceAt directly to Spec.Prover.Ntt.hatAt."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/rust-whir-prover-open-equals-imported-levelsa-every-ladder.json",
+      "relationship": "Wave-1 formalization of stable_prover's open loop at b813e679. Here we verify Wave-2 whir.rs's new LSB sumcheck, additive NTT folded-row openings, L0 zero-tail truncation, 128-bit query extraction, and deployed ladder domain bounds directly over pinned Wave-2 Spec declarations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-whir-query-bit-extraction-exact.json",
+      "relationship": "Characterizes Spec.Verifier.Whir.sampleQueries bit extraction from eToNat. Here Pillar 5 proves whir.rs's 128-bit two-limb window in sample_queries_ordered matches (eToNat c >>> (j * d)) % 2^d for all 1 <= d <= 64, j < 192 / d, with a sharp boundary-straddling counterexample."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6283",
+      "relationship": "Companion open Wave-2 PR (AdditiveNttProver.result) verifying radix-4/8 NTT butterfly passes, GatheredPass/by_halves, E-as-3K levelWordFast, and inverse bijection in whir_ntt_ext.rs and ntt/*.rs. Here Pillar 4 connects ntt, levelWordFast, and stackWordFast directly to novelBasis, novelEval, foldRow, and L0 zero-tail truncation in whir.rs."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/pcs/src/whir.rs#L114-L825",
+        "title": "leanVM Wave-2 WHIR prover (commit_keeping, LigeroWitness, RoundQuad, fold_adjacent, round_msg_lsb, fold_and_msg_lsb, accumulate_msg_chunks, fold_lsb, add_scaled, sample_queries_ordered, glue, tail_sumcheck, fold_rounds, recursive_prover_with_prepared_basis)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Rust WHIR prover algorithms verified against pinned Wave-2 Spec.Prover.{Whir, Mle, Ntt} and Spec.Verifier.{Whir, Parameters}.",
+        "priority_evidence": "Pinned source ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/Whir.lean#L83-L206",
+        "title": "Pinned Wave-2 Spec.Prover.Whir.{glueTablesA, tensorA, queryTableA, stackTableA, dotA, foldRoundsA, levelsA}",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Executable Lean WHIR prover reference specification verified directly in WhirProver.result with zero custom wrapper definitions.",
+        "priority_evidence": "Pinned Wave-2 baseline in verified-ethereum-config."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/Ntt.lean#L31-L134",
+        "title": "Pinned Wave-2 Spec.Prover.Ntt.{vanRow, hatRow, hatAt, nttTwiddles, ntt, stackCodes, levelCodes, stackWordFast, levelWordFast}",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Executable additive NTT specification bridged directly to novelBasis, novelEval, and foldRow.",
+        "priority_evidence": "Pinned Wave-2 baseline in verified-ethereum-config."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Whir.lean#L48-L154",
+        "title": "Pinned Wave-2 Spec.Verifier.Whir.{sampleQueries, extRow, subspaceAt, novelBasis, novelEval, foldRow, inducedWeight, glueLevel}",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned WHIR verifier specification bridged directly to the prover's sumcheck, glue, NTT codeword openings, and query sampling.",
+        "priority_evidence": "Pinned Wave-2 baseline in verified-ethereum-config."
+      }
+    ],
+    "discovery_basis": "Audited crates/prover/pcs/src/whir.rs (1,034 lines) against formal/Spec/Prover/{Whir, Mle, Ntt}.lean and formal/Spec/Verifier/{Whir, Parameters}.lean plus merged/open verified-ethereum PRs; confirmed no Wave-2 submission verifies whir.rs's fused LSB sumcheck/RoundQuad/chunking, glueTablesA-to-glueLevel agreement, additive NTT = novelEval and L0/deeper folded codeword row equivalence, L0 zero-tail lane truncation, 128-bit limb-straddling query sampling, and deployed ladder domain bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-prover.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-whir-prover.json --lean. Inspect prodRound_eq_roundQuad, prodRound_eval_eq_dotA_fold, roundQuad_three_points_sound, roundQuad_two_point_sharp, mleA_partial_fold, tail_sumcheck_dotA_terminal, dotA_eqTable_eq_multilinearEval, subspaceAt_getD_eq_hatAt, glueTablesA_multilinearEval, ntt_eq_novelBasis_sum, foldRow_levelWordFast_eq_novelEval, foldRow_stackWordFast_eq_novelEval, stackWordFast_zero_tail_truncation, l0_reversal_necessary, sample_queries_window_eq, sample_queries_straddle_sharp, admissible_whir_ladder_geometry, and WhirProver.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Gemini",
+      "harness": "Antigravity",
+      "effort": "high"
+    },
+    "contributions": "Proved complete algorithmic refinement and sharpness of leanVM's Wave-2 WHIR prover (crates/prover/pcs/src/whir.rs) directly against pinned Spec.Prover.{Whir, Mle, Ntt} and Spec.Verifier.{Whir, Parameters}: fused LSB sumcheck/RoundQuad/chunking and sharp 3-point soundness, multi-round fold_rounds and tail_sumcheck completeness plus OOD eqTable bridge, subspaceAt=hatAt and glueTablesA/queryTableA-to-glueLevel/inducedWeight agreement, fundamental additive NTT=novelEval and L0/deeper folded codeword row equivalence with L0 zero-tail truncation and reversal necessity, 128-bit limb-straddling query sampling with boundary sharpness, and deployed admissible ladder geometry/domain bounds."
+  },
+  "limitations": "This theorem verifies the exact algebraic, sumcheck, folding, weight-gluing, additive-NTT-to-novelEval, folded-codeword-row, L0 zero-tail truncation, 128-bit query-window, and admissible-ladder invariants of crates/prover/pcs/src/whir.rs against pinned Wave-2 Spec.Prover.{Whir, Mle, Ntt} and Spec.Verifier.{Whir, Parameters} over K = GF(2^64) and E = GF(2^192). It does not verify the x86-64 AVX2/AVX-512 VPCLMULQDQ SIMD intrinsics (deinterleave/adjacent_dots/fold_adjacent), Rust unsafe MaybeUninit/transmute code, Merkle tree commitment/multiproof serialization (merkle.rs), parallel Rayon/thread-pool scheduling, or Fiat-Shamir Keccak-sponge transcript byte encoding."
+}
