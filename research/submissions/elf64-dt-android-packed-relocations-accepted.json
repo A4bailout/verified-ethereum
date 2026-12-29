@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "counterexample",
+  "title": "leanVM verifyArmElf accepts Android APS2 + DT_ANDROID_RELR packed relocations it never reads (formal)",
+  "claim": "Theorem Contribution.result over pinned leanVM@ce9d18fe2679 Bridge.Elf.Arm.BinaryBridge and Bridge.Elf.Binary.Elf64: there exist ELF bytes bs, bs2 and an ArmElfSpec/layout such that verifyArmElf accepts bs, Elf64.parse bs has relas = [], its PT_DYNAMIC entries are exactly [(0x60000011,0x30450),(0x60000012,16),(0x6fffe000,0x30460),(0x6fffe001,8)] (DT_ANDROID_RELA / DT_ANDROID_RELASZ / DT_ANDROID_RELR / DT_ANDROID_RELRSZ), the APS2 stream at file offset 0x450 begins with the APS2 magic (encoding one R_AARCH64_RELATIVE at slot 0x30468), and the RELR table at 0x460 begins with slot address 0x30468; while Elf64.parse bs2, the identical binary with generic DT_RELRSZ/DT_RELR tags (35/36) in place of the Android RELR tags, is an error. bs is a concrete ET_DYN EM_AARCH64 ELF: proved function adrp/add/ret at 0x10200 in an R+X PT_LOAD, 8-byte rodata at 0x20300 in an R PT_LOAD, writable PT_LOAD at 0x30400 holding PT_DYNAMIC plus both packed tables, non-executable PT_GNU_STACK, no sections. Bionic's linker decodes and applies both tables (APS2 is emitted by LLD --pack-dyn-relocs=android instead of DT_RELA/DT_RELASZ, i.e. it replaces the entire dynamic relocation table), so the accepted binary carries loader-write channels the verifier's relocation set (relas = [], noRelasInRange vacuous) does not model.",
+  "novelty": "Objective connection: Wave 2 priority #1 is repo-wide bug-hunting at supported top-level entry points; verifyArmElf is the AArch64 linked-ELF validator and Elf64.parse/parseDynamic its authoritative PT_DYNAMIC reader. Root defect: parseDynamic implements an explicit rejection policy for packed/unsupported relocation encodings (DT_RELR / nonzero DT_RELRSZ and DT_REL / nonzero DT_RELSZ throw) but recognises neither Android family: APS2 DT_ANDROID_RELA/RELASZ (0x60000011/12) nor legacy DT_ANDROID_RELR/RELRSZ (0x6fffe000/001) fall through the tag loop unread and File.relas stays empty. Both families are grouped in this one submission, not split. Distinct from merged #6187 (DT_AARCH64_AUTH_RELR): different tags, different format (APS2 SLEB128 stream replacing the whole DT_RELA table, plus legacy RELR numbers, vs the PAuth AUTH bitmap), and a loader that applies them on every load (bionic; LLD emits APS2 for Android targets today) versus a PAuth ABI mainline loaders do not yet process. #6187's limitations note called DT_ANDROID_RELR the same root family as AUTH_RELR and did not claim it; this submission's primary family is APS2, which #6187 never mentioned, with the legacy RELR tags grouped in rather than filed separately. Honest scope on loaders: glibc/musl ignore Android tags, but the parser's own contract is to reject every packed-relocation encoding it does not read precisely so no loader-write channel escapes File.relas, and bionic does apply these. Collision check 2026-12-29: all-state GitHub search of MuncleUscles/verified-ethereum for ANDROID_RELA, 'Android packed' and APS2 returns zero PRs; slug absent from research.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@ce9d18fe2679 formal/Bridge/Elf/Binary/Elf64.lean parseDynamic DT_RELR/DT_REL rejection and tag loop; formal/Bridge/Elf/Arm/BinaryBridge.lean verifyArmElf",
+      "relationship": "The pinned code under discussion; the theorem is about these exact definitions and the parser's own packed-relocation rejection policy. Android tags are absent from the file."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6187",
+      "relationship": "Merged neighbour: DT_AARCH64_AUTH_RELR packed signed relocations accepted unread. Distinct tags/format/loader as detailed in novelty; APS2 not mentioned there, legacy Android RELR explicitly not claimed there and grouped here with APS2 in one submission."
+    },
+    {
+      "reference": "Android bionic linker packed relocations (APS2): DT_ANDROID_RELA 0x60000011 / DT_ANDROID_RELASZ 0x60000012; legacy DT_ANDROID_RELR 0x6fffe000 / DT_ANDROID_RELRSZ 0x6fffe001; LLD --pack-dyn-relocs=android",
+      "relationship": "Normative counterpart: bionic decodes the APS2 SLEB128 stream and applies the relocations it encodes; LLD emits DT_ANDROID_RELA(SZ) instead of DT_RELA(SZ). Legacy Android RELR numbers are the pre-gABI RELR tags bionic still accepts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3365",
+      "relationship": "Merged neighbour: DT_NEEDED ignored by Elf64.parse. Distinct root: a library-load tag, not a packed relocation write channel, and no in-code rejection policy existed for it."
+    }
+  ],
+  "research_direction": "Bridge linked-ELF verification: PT_DYNAMIC packed-relocation rejection completeness (Android APS2 and legacy RELR tags).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scouted verified-ethereum at leanVM ce9d18fe2679 after run 7 rejection; benchmarked peer PR classes, then audited parseDynamic's tag loop against the ELF dynamic-tag space: generic DT_RELR/DT_REL are explicitly rejected but both Android packed families are absent from Elf64.lean and fall through unread. Tag values and bionic/LLD semantics verified against Android packed-relocation references 2026-12-29. Built a minimal ET_DYN AArch64 witness on the BinaryTest mini-ELF shape, kernel-checked verifyArmElf acceptance plus the generic-tag twin rejection, collision-checked 2026-12-29 (zero PRs for ANDROID_RELA / Android packed / APS2)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf64-dt-android-packed-relocations-accepted.json",
+    "reproduce": "Lean 4.36.0 exit 0, axioms propext/Classical.choice/Quot.sound only, compiled locally against the actual pinned Bridge.Elf.Arm.BinaryBridge oleans (leanVM ce9d18fe2679) in the verifier's assembled Candidate.lean form (import Init + Bridge.Elf.Arm.BinaryBridge + namespace Candidate + source); environment audit: 14 declarations in the Candidate module, 0 outside the Candidate namespace. Contribution.result checks by decide +kernel. Trusted worker reruns isolated Lean plus six checkers on the signed PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6CbC9c2c2a9A52eB4E5081d0B310876B2BA7f107",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Scouted and benchmarked peer classes, found the unrecognised Android APS2 and legacy RELR tags in pinned Elf64.parseDynamic, distinguished them from merged AUTH_RELR #6187, constructed the ET_DYN AArch64 witness with both packed tables and its generic-DT_RELR twin, and proved the existential statement."
+  },
+  "limitations": "One concrete witness: ET_DYN, one APS2-encoded R_AARCH64_RELATIVE and one RELR entry naming a slot in the writable segment, no DT_SYMTAB/DT_RELA. Honest scope: glibc/musl ignore Android tags; the claim is bionic conformance plus bypass of the parser's own stated packed-relocation rejection policy, not that glibc today overwrites verified code. The APS2 stream's decoding is documented from the Android format, not formalized in Lean; the theorem proves the tags, magic, table contents, acceptance, empty relas, and generic-twin rejection. No fix is proposed."
+}
