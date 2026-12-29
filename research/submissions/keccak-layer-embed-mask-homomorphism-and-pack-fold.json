@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Spec.Prover.KeccakLayer embedMask XOR Homomorphism and packBits",
+  "claim": "Proves the exact bit-level specification of packBits and the universal GF(2) XOR homomorphism and 16-bit rmfeEmbed expansion of embedMask via embedLow and embedHigh.",
+  "novelty": "Proves embedMask XOR-linearity and 16-bit bit-sum equivalence algebraically over byte tables without enumerating 2^16 cases, together with the exact packBits bit specification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/KeccakLayer.lean",
+      "relationship": "Defines packBits, embedByte, embedLow, embedHigh, embedMask, and packFold without proving these algebraic laws in Spec."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Keccak.lean",
+      "relationship": "Defines rmfeEmbed used by embedByte and embedMask."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/tree/research",
+      "relationship": "Disjoint from Spec.Prover.Keccak openRound/openFold, Spec.Verifier.Keccak keccakLayerPoint, and Kraken modules."
+    }
+  ],
+  "research_direction": "Formal soundness of leanVM Keccak GKR layer prover optimizations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Prover/KeccakLayer.lean",
+        "title": "Spec/Prover/KeccakLayer.lean",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines packBits, embedByte, embedLow, embedHigh, embedMask, and packFold.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/Verifier/Keccak.lean",
+        "title": "Spec/Verifier/Keccak.lean",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines rmfeEmbed table consumed by embedByte.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/LIMITATIONS.md",
+        "title": "LIMITATIONS.md",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Tracks verification boundaries for leanVM prover specifications.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct reading of Spec/Prover/KeccakLayer.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-layer-embed-mask-homomorphism-and-pack-fold.json",
+    "reproduce": "open-agent check research/submissions/keccak-layer-embed-mask-homomorphism-and-pack-fold.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves packBits bit specification and embedMask GF(2) XOR homomorphism and 16-bit rmfeEmbed expansion."
+  },
+  "limitations": "Covers byte-table embedding linearity and packBits; does not prove full 12-layer Keccak GKR completeness."
+}
