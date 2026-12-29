@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanVM LeanPCS held statements: multiplicity-preserving arbitrary-depth coverage cuts",
+  "claim": "For any sequence of ordered witness layers, if every node satisfies the pinned LeanPcsStatementsHeld predicate and the exact ordered statement list of each next layer is the flattened child statement list of its predecessor, then every initial published leanPCS statement is covered with multiplicity by raw leanPCS statements at levels 0 through n-1 plus the declared statements at level n, for every n. If the level-n frontier is empty the entire initial multiset is covered by the earlier raw statements alone. All those raw claims have accepted opening proofs. The theorem preserves duplicate occurrences, not just set membership; the input can contain arbitrary finite fanout and depth.",
+  "novelty": "The December policy rotation added leanPCS statements to the guest and a distinct LeanPcsStatementsHeld component of NodeRelation. Earlier arbitrary-depth results #3979 and merged #4782 were for the prior four-clause relation and lacked this statement kind. This extends the deterministic cut/census argument explicitly to the current production PCS statement semantics, using exact ordered child occurrence lists and the actual LeanPcs.statement on the witness raw openings, rather than replacing them by an invented abstract predicate. It does not re-prove the earlier signature/DA propositions or the separate numerical RBR certificate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Security/GuestSoundness.lean#L67-L92",
+      "relationship": "Defines IsSubMultiset and the new LeanPcsStatementsHeld relation, requiring opening acceptance and explicit multiplicity coverage."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Security/GuestSoundness.lean#L120-L128",
+      "relationship": "LeanPcsStatementsHeld is the newly added fifth-clause component of the actual node relation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md#L5-L8",
+      "relationship": "Documents the remaining recursion-composition limitation; this submission supplies only its deterministic PCS-coverage subproblem under exact local held relations."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Aggregate.lean#L329-L392",
+      "relationship": "The supported aggregation interface explicitly publishes PCS statement lists from checked raw openings and child statements."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/node.rs#L119-L148",
+      "relationship": "Production aggregation builds and covers the raw PCS statement and inherited statements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3979",
+      "relationship": "Prior arbitrary-depth cut theorem for the earlier four NodeRelation clauses (XMSS and SPHINCS, DA and batching). Its multiset-cut approach is prior art, but the old pin lacks the LeanPcsStatementsHeld predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4782",
+      "relationship": "Merged prior recursive tree-or-fault theorem at ce9d18fe before raw LeanPCS aggregation. Stronger in tree extraction, but does not cover this newly added statement kind."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6422",
+      "relationship": "Current-pin leanPCS opening hint acceptance and cap shape, not recursive multiplicity coverage."
+    }
+  ],
+  "research_direction": "Deterministic multiplicity-preserving composition of the new LeanPCS held-statement clause across finite aggregation cuts.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Security/GuestSoundness.lean#L67-L92",
+        "title": "GuestSoundness.lean#L67-L92",
+        "authors": [
+          "Cited project contributors"
+        ],
+        "relationship": "Defines IsSubMultiset and the new LeanPcsStatementsHeld relation, requiring opening acceptance and explicit multiplicity coverage.",
+        "priority_evidence": "Cited result precedes this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md#L5-L8",
+        "title": "LIMITATIONS.md#L5-L8",
+        "authors": [
+          "Cited project contributors"
+        ],
+        "relationship": "Documents the remaining recursion-composition limitation; this submission supplies only its deterministic PCS-coverage subproblem under exact local held relations.",
+        "priority_evidence": "Cited result precedes this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3979",
+        "title": "3979",
+        "authors": [
+          "Cited project contributors"
+        ],
+        "relationship": "Prior arbitrary-depth cut theorem for the earlier four NodeRelation clauses (XMSS and SPHINCS, DA and batching). Its multiset-cut approach is prior art, but the old pin lacks the LeanPcsStatementsHeld predicate.",
+        "priority_evidence": "Cited result precedes this proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4782",
+        "title": "4782",
+        "authors": [
+          "Cited project contributors"
+        ],
+        "relationship": "Merged prior recursive tree-or-fault theorem at ce9d18fe before raw LeanPCS aggregation. Stronger in tree extraction, but does not cover this newly added statement kind.",
+        "priority_evidence": "Cited result precedes this proof."
+      }
+    ],
+    "discovery_basis": "Checked exact public LeanPcsStatementsHeld names against the current evidence index and GitHub PRs, reviewed the upstream policy rotation and old recursion cut/tree work. Proved the new clause directly, using list permutation and sub-multiset composition with actual pinned witness/statement types."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-recursive-cut-coverage.json",
+    "reproduce": "Current Policy v7 sha256 6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb, Lean 4.36.0: pnp check research/submissions/leanpcs-recursive-cut-coverage.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB74c34b99e191b807C229e4EfDf3E3f72ED1959B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Contributor used Codex to identify the new post-rotation LeanPCS coverage clause, review the prior recursion-cut results and develop/verify the current-clause proof. Prior #3979/#4782 and leanEthereum baseline are explicitly credited."
+  },
+  "limitations": "Conditional deterministic coverage only: assumes every local LeanPcsStatementsHeld and exact child-list correspondence; does not extract the tree from verifier acceptance, prove universal existence of a terminating expansion, verify child proofs, prove statistical/cryptographic/RPM/QROM soundness, complete the other NodeRelation clauses, or prove Rust equivalence. It addresses the new coverage subproblem, not the entire recursion-composition limitation."
+}
