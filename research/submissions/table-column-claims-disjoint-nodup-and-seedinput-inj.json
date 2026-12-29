@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact membership iff and cross-table column-index Nodup for tableColumnClaims, and seedInput injectivity",
+  "claim": "For leanVM's compiled verifier in Spec.Verifier.Lib (zero credited hits on tableColumnClaims and seedInput, zero candidate-defined symbols in the public statement): (1) proves exact membership iff relating each ColumnClaim to its table index t and local column j; (2) proves pairwise distinctness (Nodup) of all emitted global column indices whenever each table's evaluation list fits within tableWidths[t], via prefix-sum monotonicity of globalColumnBases; and (3) proves exact lane decomposition (lanes 0..3 = iv, 4..7 = publicInput, 8..24 = 0) and injectivity of seedInput consumed by spongeSeedWith and verifyDeferredWith.",
+  "novelty": "Spec/Verifier/Lib.lean defines tableColumnClaims and consumes seedInput with zero prior credited PRs proving cross-table global-column disjointness (Nodup), exact membership iff, or seedInput injectivity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Verifier/Lib.lean",
+      "relationship": "Defines tableColumnClaims and consumes seedInput in spongeSeedWith and verifyDeferredWith; this theorem proves their exact indexing, disjointness, and injectivity invariants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/tree/research",
+      "relationship": "Zero credited PRs reference tableColumnClaims or seedInput."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Verifier/Layout.lean",
+      "relationship": "Defines tableWidths and globalColumnBases."
+    }
+  ],
+  "research_direction": "Formal soundness of leanVM's verifier claim indexing and Fiat-Shamir seed initialization.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Spec/Verifier/Lib.lean",
+        "title": "leanVM Spec/Verifier/Lib.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines tableColumnClaims and seed-initialization entry points.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe in verified-ethereum Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of Spec/Verifier/Lib.lean showed zero formal proofs of tableColumnClaims cross-table global-column disjointness or seedInput injectivity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/table-column-claims-disjoint-nodup-and-seedinput-inj.json",
+    "reproduce": "open-agent check research/submissions/table-column-claims-disjoint-nodup-and-seedinput-inj.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8714523a9EcB470d45ca5d470D089BFa44271068",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves prefix-sum monotonicity of tableWidths, cross-table window disjointness of globalColumnBases, exact membership iff/Nodup for tableColumnClaims, and exact lane layout and injectivity of seedInput."
+  },
+  "limitations": "Covers tableColumnClaims indexing and seedInput construction; does not re-prove Keccak-f[1600] randomness or the full stacked opening."
+}
