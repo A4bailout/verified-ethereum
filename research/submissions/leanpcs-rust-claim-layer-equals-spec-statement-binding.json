@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS Rust claim codec, out-of-domain point, seed, statement and SHAKE256-320 equal the imported LeanPcsVerifier; statements bind claims",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Lpc.result` proves, for every permutation `f` of the Keccak state standing for Rust's `keccak_f`, that the Rust claim layer of leanPCS (crate `crates/lean_pcs`) equals the imported, unchanged specification formal/Spec/Schemes/LeanPcsVerifier.lean, whose header says \"Nothing is proved of leanPCS\":\n1. Hashes: `sponge::<40>(data, 0x1F)` (`shake256_320`, lean_pcs/src/hash.rs L31-33; verifier/src/hash.rs L70-97) is `digestBytes` of `shake256_320With f` (L143-160), and `sponge::<32>(data, 0x01)` (`keccak_hash`, L100-102) is the bytes of `keccak256With f`, for every byte string.\n2. Shape: `config(n)` (params.rs L44-56, through `WhirConfig::new`, verifier/src/whir.rs L61-96) gives exactly the levels of `ladder n` (L112-121), for every n.\n3. Codec: `LeanPcsClaim::encode` (lib.rs L87-96) is `Claim.encode` (L419-421) and `decode` (L98-119) is `Claim.decode` (L425-433) on every byte string, the 40-byte root read as five little-endian words.\n4. Seed and statement: `ood_point` (L127-133) is `oodPointWith` (L443-447); the sponge state `Transcript::new` builds from `claim_seed` (L137-141; verifier/src/transcript.rs L36-49, L119-126) is `claimSeedWith` (L452-454); `statement` (statement.rs L23-48) is `statementWith` (L493-505) of the encoded claims.\n5. Binding: two lists of claims with the same `LeanPcs.statement` are equal, or the inputs of the statement's outer SHAKE256-320 hash differ with equal hashes, or at some index the inputs of the two claims' hashes differ with equal hashes; both colliding pairs are given explicitly in the statement.\nThere are no other hypotheses. The Rust enters as a hand transcription written as `let`s in the statement (no definitions of the bundle's own); `u64::to_le_bytes`/`from_le_bytes` are the specification's `wordBytes`/`littleEndianLane`, and `E { c0, c1, c2 }` is `E.ofLimbs`. This closes, for leanPCS's claim, seed and statement layer, part of formal/LIMITATIONS.md line 16: \"The Rust verifier and prover are tested against the Lean, not proved equal to it.\"",
+  "novelty": "New:\n1. The first proof that the Rust leanPCS code equals the specification this commit adds: its claim codec exact in both directions (decode's size check included, through `WhirConfig::new` against `ladder` for every n), its out-of-domain point, its transcript seed and its statement hash, each equal to the specification.\n2. The Rust sponge in its new generic form (pad byte and output length are parameters at this commit) equal to both SHAKE256-320 and Keccak-256 of the specification.\n3. The binding of a leanPCS statement to its ordered claim list up to a named SHAKE256-320 collision, with `Claim.encode` injective without a size condition. No upstream theorem binds a leanPCS statement (Security's `statementDigestBinds` is about the node digest). Open #6406 (another account) proves the statement's preimage injective on lists of 40-byte hashes; the step from claims through `Claim.encode` and the reduction to named collisions are new here.\nReused or proved again: upstream's importable byte lemmas (Common/Lanes.lean); helpers adapted from upstream's non-importable Protocol/LeanPcs/Claim.lean (`decode_cons`, `decode_eq_some`, `decode_encode`, element round trips; open #6405 proves `decode_encode` too); our #600 proved `keccak_f` and the earlier `keccak_hash` equal to `keccakF1600` and `keccak256` at b813e679: `keccak_f` is unchanged and taken as the parameter `f`, and the absorb loop is proved again in its generic form. No difference was found between the Rust and the specification.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction. `keccak_f` is the parameter `f`, related to `keccakF1600` by #600, not here. The tables `WHIR_QUERIES` and `WHIR_FOLD_GRINDING` (params.rs L28-30, L34-36) are modelled by upstream's `queryTable` and `foldGrindingTable`, which have the same entries (compared as text, not proved). `WhirConfig::new`'s loop is run `log_n` times, which bounds its passes. Panics and allocation are not modelled. The opening proof itself (`verify_whir` over the SHAKE256-320 tree in `verify_read`) is not covered, only the claim layer and the seed it starts from. The binding is a reduction to an explicit collision, not a probability bound.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for leanPCS, the polynomial commitment of EIP-8288.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "The specification, imported unchanged: shake256_320With L143-160, ladder L112-121, elementBytes/elementOfBytes L409-415, Claim.encode/decode L419-433, oodPointWith L443-447, claimSeedWith L452-454, h40With/statementWith L493-505, statement L521-523."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/src",
+      "relationship": "The Rust transcribed: lib.rs (LeanPcsClaim L38-52, element_bytes L61-65, element_of_bytes L68-77, encode L87-96, decode L98-119, ood_point L127-133, claim_seed L137-141), statement.rs L23-48, hash.rs L15 and L31-33, params.rs L28-56."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src",
+      "relationship": "Rust callees transcribed: hash.rs (xor_block L70-74, sponge L78-97, keccak_hash L100-102, Digest::words L110-112), transcript.rs (Sponge::new L36-49, Transcript::new L119-126), whir.rs (WhirConfig::new L61-96), field.rs (E::to_bytes L136-142)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it (for leanPCS by formal/Proofs/lean_vm/scripts/export-lean-pcs-rust.sh with cli/LeanPcsDiff.lean). Closed here for leanPCS's claim, seed and statement layer only."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs/Claim.lean",
+      "relationship": "Upstream's Lean-only codec facts (Claim.decode_eq_some L122, decode_encode L139, encode_inj L165, which needs a valid size), not importable; adapted here as helpers. They say nothing about the Rust."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6406",
+      "relationship": "Open #6406 (another account, Lean only): LeanPcs.statement admits 1 to 16 claims and its preimage is injective on lists of 40-byte hashes. Open #6405 (another account): Claim.decode of Claim.encode at valid sizes. Neither treats the Rust; the claim-level binding here goes beyond #6406's preimage step."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/Lanes.lean",
+      "relationship": "Imported byte lemmas used: bytesLane_wordBytes_append L94, leLane_eq_bytesLane L107, wordBytes_leLane L154, leLane_lanesBytes L186, lanesBytes_ofFn_leLane L199."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/600",
+      "relationship": "Our credited #600 (leanVM b813e679): Rust keccak_f and keccak_hash equal keccakF1600 and keccak256. keccak_f is unchanged and is the parameter here; keccak_hash is now a case of the generic sponge proved here."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "The leanPCS verifier (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc, added between ce9d18fe and 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The pin move to 10faa2fc (new crate lean_pcs and LeanPcsVerifier.lean); the track's PRs up to #6401 on 2026-12-29: none proves the Rust leanPCS against the specification."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification, Rust and Common.Lanes: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rust-claim-layer-equals-spec-statement-binding.json",
+    "reproduce": "pnp check research/submissions/leanpcs-rust-claim-layer-equals-spec-statement-binding.json --lean"
+  }
+}
