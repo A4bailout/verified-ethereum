@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 parser accepts shift modifier without amount: lsl/ror elaborate as #0 in every shift position (formal)",
+  "claim": "At Kraken@6930e39c, the AArch64 parser accepts a shift modifier with no amount in every shift position and elaborates it exactly as the #0 form: add x0, x1, x2, lsl; orr x0, x1, x2, ror; neg x0, x1, lsl; cmp x1, x2, lsl; tst x1, x2, ror; add x0, x1, #1, lsl; movz x0, #1, lsl; and ldr x0, [x1, x2, lsl]. Root cause: the shared aarch64_modifier grammar makes the amount optional for both shift and extend modifiers, and Modifier.evalAmount/elabShift default a missing amount to 0, so the omission that is legal for extend modifiers (uxtw/sxtw) leaks into shift positions. AArch64 assemblers require #imm after a shift specifier: clang --target=aarch64-linux-gnu rejects each witness with 'expected #imm after shift specifier' (immediate shift: only 'lsl #+N' valid after immediate), while accepting every #0 control and the extend control add x0, x1, w2, uxtw. Contribution.result pins all eight witnesses to the parser's own prog embedding by rfl (each equals its #0 form), includes the legal extend-omission control, and proves the general ADD_s semantics equation: the accepted form executes as the unshifted addition src1 + src2 in every machine state. Text no AArch64 assembler accepts thus executes in a proved Kraken program.",
+  "novelty": "First record that Kraken's AArch64 parser accepts a bare shift modifier (no amount) across shifted-register, logic, unary, compare/test, immediate-shift, move-wide and register-offset positions, elaborating each as #0, with the legal extend-omission control in the same theorem. Dedup 2026-12-29: gh search prs in MuncleUscles/verified-ethereum for 'shift without amount', 'lsl without', 'modifier amount optional', 'expected imm after shift' and 'shift modifier omitted amount' all return 0 hits; gh code search for the slug returns 0; research-branch submission slugs contain no shift-modifier-omitted-amount slug. Nearest neighbours (bare Wm index, memory-index extension dispatch, variable-width antiquoted) are distinguished in prior_art. This is a top-level parser-entry defect with concrete existential witnesses under the policy Kraken bug-hunt priority, not a helper classification.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #5633 (bare Wm index, closed)",
+      "relationship": "Memory index register form acceptance. Here the defect is modifier amount optionality in the shared aarch64_modifier grammar leaking from extend to shift positions; no index-register form is involved."
+    },
+    {
+      "reference": "verified-ethereum PR #4640 (memory-index extension dispatch)",
+      "relationship": "Extension dispatch for memory index operands. Here eight shift positions across ALU/logic/unary/compare/immediate/move-wide/memory accept a missing shift amount; the extend form appears only as the legal control."
+    },
+    {
+      "reference": "verified-ethereum research slug kraken-aarch64-adrp-lo12-zero (PR #5655)",
+      "relationship": "Same parser-accepts-unassemblable-text family, different root cause: relocation-position validation in elabConst. Here grammar amount optionality plus evalAmount defaulting; no relocation is involved."
+    },
+    {
+      "reference": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/AArch64/Parser/Syntax.lean (aarch64_modifier), Kraken/AArch64/Parser/Elab.lean (Modifier.evalAmount, elabShift), Kraken/AArch64/Semantics.lean (Operation.interp ADD_s, ShiftRegExpr.interp)",
+      "relationship": "The pinned definitions the theorem is stated over, imported unchanged as Kraken.AArch64.Parser and Kraken.AArch64.Semantics (policy prefix Kraken). The result exhibits the defect; it does not modify or re-transcribe them."
+    }
+  ],
+  "research_direction": "Kraken AArch64 parser bug-hunt: shift modifier without amount accepted and elaborated as #0",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned Kraken AArch64 parser grammar and elaborator: aarch64_modifier is shared between shift and extend modifiers with an optional amount, and Modifier.evalAmount/elabShift default a missing amount to 0. Verified locally that the parser embedding accepts all eight bare-shift witnesses elaborating exactly as their #0 forms plus the legal extend control, that clang --target=aarch64-linux-gnu rejects the witnesses with 'expected #imm after shift specifier' while accepting the #0 and extend controls, and dedup 2026-12-29 as in novelty. Anchor modules Kraken.AArch64.Parser and Kraken.AArch64.Semantics verified present at the policy Kraken pin 6930e39c710ac5e5307612e985f97520858023ab under policy prefix Kraken."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-shift-modifier-omitted-amount.json",
+    "reproduce": "Run pnp check on the submission (imports Kraken.AArch64.Parser and Kraken.AArch64.Semantics in the artifact imports array; source has zero import lines; root statement uses only pinned declarations). Locally verified in verifier assembly form (module + public imports + source) against Kraken at the policy pin 6930e39c, Lean nightly-2026-09-21 exit 0; #print axioms Contribution.result is [propext, Classical.choice, Quot.sound]; no sorry/native_decide. Assembler contrast: clang --target=aarch64-linux-gnu rejects 'add x0, x1, x2, lsl' with 'expected #imm after shift specifier', while 'add x0, x1, x2, lsl #0' and 'add x0, x1, w2, uxtw' assemble."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x85DC96AB363fB7B5f620Ab37E4b2d462C5b58d61",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Audited the pinned Kraken AArch64 modifier grammar/elaborator, found bare shift modifiers accepted as #0 in eight positions via the shared optional-amount grammar, verified witnesses against #0 and legal extend controls, checked clang rejection, ran dedup, and formalized the parser equalities plus the general ADD_s semantics equation over the pinned declarations. AI-assisted (Muse Spark via Muse harness, directed by wallet owner).",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The theorem exhibits parser acceptance of a missing shift amount in the eight listed positions plus the extend control and the ADD_s execution equation; it does not claim deployed leanVM assembly omits shift amounts, and other amount-omission positions sharing the modifier grammar are not claimed here (one root defect, one award)."
+}
