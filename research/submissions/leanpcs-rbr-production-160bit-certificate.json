@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanPCS production 160-bit round-by-round envelope: exact dyadic certificates for all 68 levels",
+  "claim": "For every supported n=16..32, the pinned LeanPcs.ladder yields exactly its queryTable and foldGrindingTable entries. There exist positive dyadic slack numerators and square-root brackets, and exact Johnson list bounds at all 68 deployed levels. Using the normative integer threshold and MCA expressions, the certificate proves each OOD bound L^2*mu/(2*2^192), initial batching L/2^192, fold (2*L+exc)/(2^192*2^g), and query plus next-level batching ((A-1)^q/N^q+(q+1)*Lnext/2^192)/2^17 is at most 2^-160. These are exact Nat inequalities after cross-multiplication; each next-list term comes from the same certified row and zero after the final level. No floating point or cryptographic oracle assumption is used to check these inequalities.",
+  "novelty": "The pinned Lean model explicitly states no theorem bounds the configured security target. Existing Rust parameter-search tests compare floating-point log2 margins and table literals. This proof independently constructs checkable integer certificates for the entire production window, including the bracket inequalities, positive denominators, exact integer Johnson list and exception formulas, and the cross-level query-plus-batching inequality; it does not simply repeat table contents or claim that the parameter search gives a proof. The theorem has no self-authored definitions in its statement; actual baseline Ladder and both table definitions appear directly. The arithmetic witness search is reproducible independently, but the proof is checked in Lean without trusting that search.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean#L32-L119",
+      "relationship": "Actual Lean verifier tables, sizes, ladder and the explicit absence of a checked bound on the 160-bit parameter target."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/src/params.rs#L11-L56",
+      "relationship": "Production Rust config consumes the pinned table entries and rate schedule."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/lean_pcs_opening_proofs.rs#L61-L80",
+      "relationship": "Aggregation guest shape and its opening-proof consumer use the concrete LeanPCS config."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/search.rs#L9-L166",
+      "relationship": "Authoritative round-by-round formulas, dyadic sqrt bracket, Johnson list and MCA exception count; parameter search compares floating-point log2."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/main.rs#L43-L95",
+      "relationship": "The Rust tests pin both verifiers to the floating-point search. The contribution instead establishes the exact integer bounding inequalities on both tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1131",
+      "relationship": "Accepted old leanVM WHIR ladder totality/query count census, not the LeanPCS production 160-bit envelope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2261",
+      "relationship": "Generic round-by-round composition bound; does not certify deployed query and grind rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2268",
+      "relationship": "Old 125-bit WHIR field budget, not the concrete 160-bit LeanPCS query and grind table."
+    }
+  ],
+  "research_direction": "Exact non-floating certificate of the pinned LeanPCS production round-by-round parameter envelope from the stated WHIR/Johnson/MCA error expressions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean#L32-L119",
+        "title": "LeanPcsVerifier.lean#L32-L119",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Actual Lean verifier tables, sizes, ladder and the explicit absence of a checked bound on the 160-bit parameter target.",
+        "priority_evidence": "Pinned repository source precedes this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/src/params.rs#L11-L56",
+        "title": "params.rs#L11-L56",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Production Rust config consumes the pinned table entries and rate schedule.",
+        "priority_evidence": "Pinned repository source precedes this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/search.rs#L9-L166",
+        "title": "search.rs#L9-L166",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Authoritative round-by-round formulas, dyadic sqrt bracket, Johnson list and MCA exception count; parameter search compares floating-point log2.",
+        "priority_evidence": "Pinned repository source precedes this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/main.rs#L43-L95",
+        "title": "main.rs#L43-L95",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust tests pin both verifiers to the floating-point search. The contribution instead establishes the exact integer bounding inequalities on both tables.",
+        "priority_evidence": "Pinned repository source precedes this proof."
+      }
+    ],
+    "discovery_basis": "Checked current policy, pinned source and active upstream PRs, searched public ETHPQ PRs and the canonical research branch for LeanPCS/query/grind/round-by-round terms; closest results are listed above. Constructed 17 rows of integer witnesses using exact big-integer comparisons and checked them in Lean 4.36.0. Also examined accepted #115 (older WHIR config refinement), open #6408 (claim codec, seed, statement), and #6412 (Merkle ownership/tie), none of which claims this deployed exact RBR envelope."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rbr-production-160bit-certificate.json",
+    "reproduce": "Use the current verified-ethereum Policy v7 sha256 6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb and Lean 4.36.0. Run pnp check research/submissions/leanpcs-rbr-production-160bit-certificate.json --lean. The source theorem and literal witnesses require no hidden state, external solver, or credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB74c34b99e191b807C229e4EfDf3E3f72ED1959B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor used Codex to identify the explicit unproved numerical target, transcribe its pinned source inequalities with natural arithmetic, compute exact witnesses, and write and verify the Lean certificate. The production verifier, parameters and Johnson/MCA analysis come from the cited leanEthereum contributors and underlying papers."
+  },
+  "limitations": "This is an exact parameter-only certificate, conditional on the stated round-by-round error formulas in whir_table/search.rs. It does not prove the Johnson or MCA theorems from scratch, actual hash collision resistance, full LeanPCS protocol/Fiat-Shamir/QROM soundness, zero knowledge, the minimal query or grind allocation, Rust code refinement, or the numerical model outside the supported size range. The actual per-round proof system would need to establish those analytic assumptions separately."
+}
