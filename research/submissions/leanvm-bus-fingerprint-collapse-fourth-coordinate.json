@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM bus fingerprint collapse: at slot coordinate a3=1 every bus block of at most 8 coordinates fingerprints to beta (formal)",
+  "claim": "Theorem Contribution.result over pinned Spec.Verifier.Bus (leanVM@10faa2fc): for any two bus blocks whose tuples have at most 8 coordinates, any a0 a1 a2 beta and any row assignment col, (blockForm block1 (eqKernel [a0,a1,a2,1]) beta).evaluate col = (blockForm block2 (eqKernel [a0,a1,a2,1]) beta).evaluate col, both equal to beta. At this pin verifyBusBalance samples a 4-coordinate slot point and uses weights = eqKernel slotPoint instead of 16 independent slot weights, and the JUMP constraints moved onto a bus tuple (sepConstraint, Flushes.constraints, flushesJump); the last eqKernel fold multiplies the first eight weights by 1+a3, so at a3=1 the state (3-coordinate), memory (6) and constraint (3) tuples are simultaneously invisible to the fingerprint, push or pull, whatever the row; only bytecode tuples (9/15 coordinates) retain visible slots from slot 8 on. This is the exact one-coordinate collapse locus of the correlated weights (probability 1/|E|), not a soundness break. Consumer: verifyBusBalance accumulateSide forms/totals and through it tablePhase.",
+  "novelty": "sepConstraint/slotPoint have no credited/closed occupation; open #6410 is the form-wise constraint tuple vanishing iff, complementary (here fingerprint equality holds without constraints vanishing at a3=1). Credited #957 is eqKernel support in isolation; closed #3073 support census; closed #2291 old independent-weight fingerprint zero pattern; credited #5459 keccakClaims challenge collapse in a different mechanism. None states the correlated-weight simultaneous first-eight vanishing composed with blockForm at the new pin.",
+  "prior_art": [
+    {
+      "reference": "open #6410 constraint-bus tuple vanishing iff",
+      "relationship": "form-wise tuple evaluation, not eqKernel-weighted fingerprint collapse"
+    },
+    {
+      "reference": "credited #957 eqKernel exact support",
+      "relationship": "weight support in isolation, no bus consumer"
+    },
+    {
+      "reference": "closed #3073 eqKernel support census",
+      "relationship": "support census, not simultaneous first-half vanishing with blockForm"
+    },
+    {
+      "reference": "closed #2291 bus fingerprint zero-pattern dichotomy",
+      "relationship": "old independent weights, arbitrary zero pattern"
+    },
+    {
+      "reference": "credited #5459 keccakClaims challenge invisible",
+      "relationship": "different mechanism, old word batching"
+    }
+  ],
+  "research_direction": "leanVM verifier bus fingerprint conformance at leanVM@10faa2fc",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "Spec.Verifier.Bus blockForm/eqKernel bus fingerprint at leanVM@10faa2fc",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Upstream pinned verifier bus fingerprint characterised at its collapse locus.",
+        "priority_evidence": "Pinned upstream Spec.Verifier.Bus in verified-ethereum policy v7 stack (leanVM@10faa2fc)."
+      }
+    ],
+    "discovery_basis": "New-pin diff hunt 2026-12-30: weights changed to eqKernel slotPoint and constraints moved into bus; corpus+gh closed-inclusive occupation check recorded in report.md"
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-bus-fingerprint-collapse-fourth-coordinate.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/leanvm-bus-fingerprint-collapse-fourth-coordinate.json with the pinned verifier; artifact imports Spec.Verifier.Bus only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the correlated-weight collapse locus at the new pin and wrote the Lean proof with AI assistance."
+  },
+  "limitations": "Exact collapse locus a3=1 for blocks of at most 8 coordinates only; probability 1/|E| for a uniform challenge, not a soundness break and not a claim that verifyBusBalance accepts invalid rows overall (other checks and bytecode slots remain)."
+}
