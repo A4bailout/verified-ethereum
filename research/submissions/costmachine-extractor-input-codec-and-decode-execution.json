@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Security.CostMachine Extractor Input Codec Injectivity and decodeExecution Fiber",
+  "claim": "Proves prefix-free injectivity of LeanVM.CostMachine.encode across LeanIsaProgram, PublicInput, permutation queries, and Proof (including keccakFlagWord injectivity on valid KeccakFlags), yielding injectivity of encodeLeanVmKnowledgeExtractorInput, together with the exact decodeExecution round-trip on encoded executions and the exact modulo-2^64 fiber characterization of decodeExecution.",
+  "novelty": "Establishes lossless encoding injectivity for encodeLeanVmKnowledgeExtractorInput and the exact decodeExecution round-trip and modulo-2^64 fiber over Security.CostMachine, without relying on any self-defined symbols in theorem result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/CostMachine.lean",
+      "relationship": "Defines the pinned upstream Encode instances, encodeLeanVmKnowledgeExtractorInput, and decodeExecution without proving prefix-free injectivity or the fiber characterization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/tree/research",
+      "relationship": "Existing credited verified-ethereum PRs target distinct verifier, prover, and Kraken modules rather than CostMachine codec injectivity and decodeExecution fibers."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/LIMITATIONS.md",
+      "relationship": "Documents verification boundaries for leanVM cost-machine and extractor specifications."
+    }
+  ],
+  "research_direction": "Formal soundness of leanVM extractor encoding and decoding in Security.CostMachine.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/CostMachine.lean",
+        "title": "Security/CostMachine.lean",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines Encode instances, encodeLeanVmKnowledgeExtractorInput, and decodeExecution.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Spec/LeanIsa.lean",
+        "title": "Spec/LeanIsa.lean",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines KeccakFlags and keccakFlagWord whose injectivity is proved here.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/LIMITATIONS.md",
+        "title": "LIMITATIONS.md",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Documents extractor and cost-machine verification scope.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679 in verified-ethereum Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct reading of pinned source Security/CostMachine.lean and Spec/LeanIsa.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/costmachine-extractor-input-codec-and-decode-execution.json",
+    "reproduce": "open-agent check research/submissions/costmachine-extractor-input-codec-and-decode-execution.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves prefix-free injectivity of CostMachine.encode, injectivity of encodeLeanVmKnowledgeExtractorInput, and the exact round-trip and modulo-2^64 fiber characterization of decodeExecution."
+  },
+  "limitations": "Proves exact codec injectivity and decodeExecution fiber over natural-number lists; does not construct a concrete RAM extractor program."
+}
