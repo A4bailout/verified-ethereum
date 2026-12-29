@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Functional correctness of symbolic fixed-stride x64 store loops",
+  "claim": "Given an executable placed conditional block whose symbolic state records one write, a fixed counter increment, preserved registers and either unsigned below or negated equality as backedge, prove eventual fallthrough under Kraken step1. Assume a matching loop-head PC, base, index, bound and carried registers, the initial stack, saved state, prefix bytes and outside frame. Starting at any proper prefix with positive stride dividing the remaining length, a nonwrapping destination, and a local symbolic match and value certificate for each admissible window, the entire target byte sequence is present at exit, all other memory is unchanged, and RAX, RSP and the saved registers are preserved.",
+  "novelty": "Given a symbolic conditional block certificate, the rule derives the concrete step: it identifies the incremented counter for both operand orders, turns each branch form into the remaining-space test using divisibility and nonwrapping arithmetic, and extracts exact store bytes and preserved machine state to reconstruct the next window. The local readiness certificate supplies input matching and expression bytes. It assumes neither the effect of a concrete store nor a simulation of the loop. Neither the loop induction nor prefix accumulation is claimed as new. This replaces four implementation step arguments, not the routine specifications. The same hypotheses cover distinct index and payload registers in copy and fill and both byte and word backedges.",
+  "limitations": "No claim about timing, intermediate writes within the block, code decoding, entry selection or return. Empty loops are handled by callers. The theorem applies only to the indicated register and symbolic memory shape; callers must prove per-window match, mapping, separation where needed and payload correctness. The two implementations have a common upstream author. The four loop checks and two unchanged contract proofs are local comparisons. A control written after seeing the rule is four code lines shorter. We claim no minimum proof size.",
+  "research_direction": "Functional correctness of x64 memory routines in leanVM.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5996",
+      "relationship": "Packages the pinned memcpy contract with separate byte and word step proofs. This rule replaces those proofs and applies to the separate memset contract as well."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5310",
+      "relationship": "Counts steps and confines writes for concrete functions. This rule instead computes a parameterized byte image and derives loop termination from symbolic block structure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5073",
+      "relationship": "Composes contracts after they have been established; this rule establishes the loops inside those contracts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6107",
+      "relationship": "The merged every-Host memset proof at f65e09a14021 uses the same upstream fill loops tested here. As with the copy proof in #5996, it is a second presentation of one implementation. We count each implementation once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6129",
+      "relationship": "The stronger written-apart run at d5bf92adf04e771524892a99cf3252cdfd46dea1 needs intermediate-state preservation; the present rule does not supply that property."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6230",
+      "relationship": "The merged successor to #6129 supplies an intermediate-state guarantee for shared bytes along the memcpy run. Stride.run proves eventual fallthrough with a final memory frame. This alone cannot replace the per-step argument in #6230."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Bridge/Elf/X64/Spec/Mem.lean",
+        "title": "Native copy and fill contracts",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream source.",
+        "relationship": "BytesAt, Saved and SameOutside are obligations of the deployed memory routines."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_sig_asm/NativeRustcX64/Mem/Memcpy.lean",
+        "title": "Copy loops",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream source.",
+        "relationship": "Word and byte copying require preservation of the unread source outside the growing destination."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_sig_asm/NativeRustcX64/Mem/Memset.lean",
+        "title": "Fill loops",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream source.",
+        "relationship": "The word loop indexes through RSI while carrying the replicated byte in RCX; the byte loop swaps these roles."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_sig_asm/NativeRustcX64/Mem/Common.lean",
+        "title": "Shared memory proof",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream source.",
+        "relationship": "extend combines a given store and frame into a longer prefix, but does not produce either premise or prove control flow."
+      }
+    ],
+    "discovery_basis": "Compare the four step proofs against their symbolic block outputs. Isolate the per-window match from the register, memory and branch reasoning that follows it. The two upstream implementations share an author (leanEthereum/leanVM PR 989). Both word and byte paths consume the full exit state, with the byte paths traversing a further jump before the return."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-stride-loop.json",
+    "reproduce": "Run pnp check research/submissions/x64-stride-loop.json --lean using pinned tools and policy image."
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the symbolic step and branch rule for helvb using the cited leanVM proofs. The two implementation proofs are from codygunton; koplokoplokoplo packaged their every-Host applications. No research artifact is imported."
+  }
+}
