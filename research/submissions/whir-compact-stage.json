@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "WHIR sparse transposed NTT: optimal occupied-window scratch layout with exact retained coefficients",
+  "claim": "For the pinned leanVM sparse transposed additive NTT, compact the strip-major stage to the ascending distinct occupied windows. The theorem uses the pinned Spec.Prover.hatAt and verifier multilinearEval, defines the actual transposed butterfly, and proves that rank-based strip addresses form a bijection over exactly the number of occupied windows times the window size, including empty and repeated queries. It proves the capacity is minimal among injective one-cell-per-window-column address layouts, constructs a stage satisfying every occupied write, and shows the complete retained coefficient list equals the logical readback and original guarded full-stage layout for all valid stores and every plan. The compact stage yields identical multilinear evaluations. It changes no verifier or proof acceptance logic.",
+  "novelty": "Closed upstream leanVM PR #825 first proposed occupied-window scratch compaction in experimental F128, using a full-domain window_id array and scanning every row during reload. We do not claim that physical compaction idea as new. Our independent contribution is the kernel-checked exact address bijection, occupied-cell capacity lower bound for injective one-cell-per-column layouts, and equivalence of arbitrary compact stores to the original guarded stage. The proposed current F192 implementation uses sorted active windows and replica subranges instead of a full-domain rank directory and zero-fills the tile before restoring only its active rows. PR #4520 proves the earlier full-address transform equals queryTableA and #658 establishes guarded reloads. The original function still reserves full-domain scratch on pinned 10faa2fc and current 982946bf. Across 152 fixtures and three larger exact replays, 28,855,552 outputs match. At m=24, rate exponent 3 and 75 queries, the stage reservation falls from 3,072 MiB to at most 1.758 MiB; whole-process median peak RSS falls from 527,784 to 507,670 KiB. This compares against the current pin's existing full-stage implementation, not PR #825's prototype.",
+  "limitations": "The formal proof models the actual transposed-butterfly stages and their memory contracts on natural indices. It proves equality of results for the same plan, not that all possible plans produce the desired NTT; #4520 establishes the old transform under its covering-plan condition. The independent Rust patch compares the real pinned native functions on synthetic legal query/weight lists. It does not verify unsafe code, allocator behavior, multithreaded scheduling, the complete proof system, or security. The storage lower bound is specific to injective one-cell-per-window-column layouts; it is not a general information-theoretic or recomputation lower bound. Scratch reservation is not RSS: separate high-water measurements show the smaller physical savings. Timing is noisy and shape dependent (median m=20 28.83 to 24.60 ms, m=22 77.57 to 78.24 ms, m=24 387.69 to 364.88 ms). The prior experimental implementation in closed PR #825 is not directly benchmarked; the allocation principle is prior art, and this submission's novelty is formal verification and the active-only replica reload on the current pin.",
+  "research_direction": "IV-D WHIR prover: occupied-window compact scratch and exact strip reloads for the sparse transposed NTT.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4520",
+      "relationship": "The exact original two-pass full-address model, guarded loads and queryTableA characterization. Reuse its stage semantics in the new statement; prove compressed address capacity, optimality and transport instead of reproving the prior transform."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/658",
+      "relationship": "Original strip write/read safety and retained result; no occupied-only physical stage or exact compressed capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/593",
+      "relationship": "Prior sparse transposed butterfly correctness; does not compact the strip-major intermediate allocation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/610",
+      "relationship": "Replica-local transpose and sum identity; preserved by the new active-only reloads."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/whir_induce.rs",
+      "relationship": "Pinned actual native two-pass sparse transpose. The test appends a new allocation and reload path to this file and compares both."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+      "relationship": "Pinned hatAt normalizer lookup in the actual transposed butterfly."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/982946bf6b0b49253ab427531560723dc5967a58/crates/prover/pcs/src/whir_induce.rs",
+      "relationship": "The original sparse-transpose function is byte-identical on the latest checked upstream; tests are on the policy pin."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/825",
+      "relationship": "Earlier unmerged experimental F128 compact-stage proposal by kevaundray uses a dense window_id table and checks every row on reload. The occupied-window allocation idea predates this result; our formal minimal-capacity/equivalence theorem and active-replica-range reload without dense rank directory address the current F192 implementation."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4520",
+        "title": "WHIR two-pass sparse transpose through strip memory to the leanVM encoder, dense prover and verifier",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Adapted the actual mathematical transposed-stage and original dense-store contract, extending them with the sorted occupied-window address map, optimal cell count and compact-to-original equivalence. No dependency declaration is used in the proof.",
+        "priority_evidence": "Merged PR #4520, credited bundle 38540dadcb0c3cb4f822b616c122c1c730287270a8db8a1b40a798ea4fbfcac5."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/658",
+        "title": "WHIR strip buffers: verify guarded reloads and full retained output",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Earlier full stage layout and guarded reloads; this work compacts the physical stage and proves the exact minimal capacity.",
+        "priority_evidence": "PR #658 merged on 11 December 2026; the full-layout theorem is recorded in the public research history."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/pull/825",
+        "title": "perf(pcs,primitives): SIMD dot_base & transpose_butterfly, vectorized WHIR dense/OOD, compact induce, parallel shrink_eq_high",
+        "authors": [
+          "kevaundray"
+        ],
+        "relationship": "Discovered in final prior-art recheck after the independent prototype and proof were completed. Its earlier unmerged F128 compact allocation is acknowledged as priority; it uses a dense window_id directory and row scan, not the active-only reload proposed here. No claim of priority for compaction itself.",
+        "priority_evidence": "Opened 21 Nov 2026, closed without merge 16 Dec 2026, head 14d32090c9ec08e2268cbfc6b44ecb998420862c."
+      }
+    ],
+    "discovery_basis": "Read current pin and WHIR native source, searched prior merged/open WHIR sparse transpose and strip-buffer results, then tested a genuinely different physical allocation and active-replica gather. Final pre-PR review found closed upstream PR #825; explicitly attribute its priority for the compact buffer and narrow the claim to the formal theorem and current-pin active-only reload."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-compact-stage.json",
+    "reproduce": "Run pnp check research/submissions/whir-compact-stage.json --lean. For native replay append the BEGIN RUST/END RUST block in the artifact comment to crates/prover/pcs/src/whir_induce.rs at the pin. Run cargo test --release -p pcs --lib compact_replay_exact -- --nocapture; then build the same test binary and run whir_induce::compact_stage_rss::compact_rss --exact --nocapture with COMPACT_M=20,22,24 and COMPACT_MODE=original,compact,compare. All fixtures are synthetic."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the rank-indexed layout, proved its address inverses, exact cell-count lower bound, existence and full retained-array equivalence, and replayed the proposed native optimization. Prior two-pass sparse transform and original memory contracts attributed."
+  }
+}
