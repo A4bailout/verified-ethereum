@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM runPure sequencing: exact success/failure, append-only transcript accounting (formal)",
+  "claim": "At leanVM ce9d18fe, VBindRunPure.result classifies every sequenced verifier program. For all types alpha beta, programs p and f, and initial state s: runPure (VerifierProgram.bind p f) s = some (b, t) iff there are a value a, intermediate state u, and stage extras xs xo xr ys yo yr with runPure p s = some (a, u), runPure (f a) u = some (b, t), u.read.scalars = s.read.scalars ++ xs, u.read.openings = s.read.openings ++ xo, u.roots = s.roots ++ xr, and the same three append equations from u to t with ys yo yr. Also runPure (bind p f) s = none iff runPure p s = none or stage one succeeds to some (a, u) and runPure (f a) u = none. Hence transcript scalars, opening batches and committed roots are append-only across both stages and pre-existing roots keep their query indices.",
+  "novelty": "Credited #6267 limitation quoted: \"Proves the behaviour of runPure itself for sample, grind, read, commit and height-zero query programs.\" Question-type change: from single-constructor behaviour to classification of ALL sequenced programs bind p f at every state: success iff stage one succeeds to an exact intermediate state and stage two succeeds there; failure iff stage one fails or stage two fails at that intermediate state. Priced consequence in root: across each stage read scalars, opening batches and committed roots are append-only with exact stage extras, so no transcript entry or root is lost, duplicated or reordered and every pre-existing root keeps its query index. Duplicate search 2026-12-30 incomplete=false: \"runPure bind\" 0, \"VerifierProgram runPure\" 1 (#6267 only), \"runPure scalars openings roots\" 0, \"sequenced verifier transcript\" 0, \"runPure classification\" 0. Novelty rests on quoted limitation plus all-sequenced-programs classification and priced accounting, not dup totals.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6267",
+      "relationship": "Credited runPure single-constructor behaviour; limitation quoted in novelty. No sequenced-program classification or transcript accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/133",
+      "relationship": "Credited Rust next_scalar/grind_check refinement of read/grind arms; different observable, no bind sequencing law."
+    }
+  ],
+  "research_direction": "Verifier program operational semantics: sequenced execution and transcript accounting",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Anchor priced before build from credited #6267 single-constructor limitation. Corpus 2026-12-30 incomplete=false: runPure bind 0, VerifierProgram runPure 1 (#6267), runPure scalars openings roots 0, sequenced verifier transcript 0, runPure classification 0. Proof: bind composition law by induction over all seven constructors plus append-only accounting lemma for arbitrary programs (read/grind append scalars, commit appends two scalars and one root, query appends one opening batch), then exact success/failure classification. Lean 4.36.0 compile exit 0 unwrapped and Bundle-wrapped, measure exit 0, axioms propext/Quot.sound, canonical pp.all root 11290 bytes, source 19327 bytes, imports 2, triviality predicted 0/2, no simp, no local definitions.",
+    "sources": [
+      {
+        "authors": [
+          "verified-ethereum contributors"
+        ],
+        "priority_evidence": "Merged credited record before this submission.",
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6267",
+        "relationship": "Credited limitation source; all-sequenced-programs classification is new.",
+        "title": "leanVM runPure default permutation behaviour"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-runpure-sequenced-transcript-accounting.json",
+    "reproduce": "pnp check research/submissions/leanvm-runpure-sequenced-transcript-accounting.json --lean (no dependencies; VBindRunPure.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153e86300c93a138dff5c2c45a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "I anchored on the single-constructor limitation of credited #6267, searched the verified-ethereum corpus for runPure sequencing and transcript accounting (zero hits on the sequenced observable), and proved the all-sequenced-programs success/failure classification with exact append-only scalars, openings and roots accounting across both stages.",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "runPure with the default permutation only, as in #6267; no claim about the deployed verifier with a real permutation, proof-byte consumption order, or sponge state. Accounting covers read scalars, opening batches and committed roots; the exact extras are existential, not computed from the program syntax."
+}
