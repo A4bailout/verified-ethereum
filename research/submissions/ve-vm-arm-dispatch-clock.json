@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM AArch64 leanvm_verify: exact early-return and dispatch costs, memory frozen through every guard",
+  "claim": "VmClock.dispatch counts Kraken step1 steps from the start of leanvm_verify through either rejection (PC=X30, X0=0) or the boundary before frame allocation (PC at directive 39, proof argument X3 normalized). For any Host placing the stated assembly and any mapped nonwrapping 80-byte context at X0 with the six indicated fields, only the context is required. Every pre-step PC is a wrapper address; data memory, SP and X30 equal their initial values before each step and at the endpoint. First failing guard costs: counts 12, work null 16 or unaligned 18, program null 21 or unaligned 23, nonempty null proof 28, short program 29/30 (empty/nonempty proof). Dispatch takes 27/28.",
+  "novelty": "The pinned wrapper proof uses Eventually with full caller premises and final framing only. We obtain the full entry-screen cost partition and a per-instruction freeze even with no stack, proof, program or work buffers mapped. A symbolic monitor checks absence of writes and SP/X30 stability before each instruction; counted branches distinguish empty-proof normalization and all rejection paths.",
+  "prior_art": [
+    {
+      "reference": "leanVM@10faa2fc formal/Proofs/lean_vm_asm/NativeRustcVmArm/Top/Leanvm/{Checks,Exec}.lean",
+      "relationship": "Upstream control-flow proof and bit tests adapted. Not a new verdict theorem."
+    },
+    {
+      "reference": "VE #6348, #6370 (ours), #5310 (helvb)",
+      "relationship": "Counted simulation framework reused; earlier signature primitives, not VM dispatch or its transient freeze."
+    }
+  ],
+  "research_direction": "leanVM assembly TCB: instruction count and intermediate states of the VM entry screen",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "leanVM@10faa2fc formal/Proofs/lean_vm_asm/TCB.md Machine state; formal/Bridge/rustc_vm/vm/asm/vm-aarch64.s leanvm_verify. As in RustcIngest.cleanLines, omit CFI and .Lfunc_begin123, rename .LBB123_ to .LLeanvmVerify_."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ve-vm-arm-dispatch-clock.json",
+    "reproduce": "pnp check research/submissions/ve-vm-arm-dispatch-clock.json --lean (21e342f5)"
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "OpenClaw r28v counted executor; r31v1 monitor, wrapper proof and text."
+  },
+  "limitations": "Assembly literal parsed by Kraken; image omits NativeRustcVmArm oleans. Source transcription and assembler trusted. No first-hit, hardware timing, permission or full verifier cost claim. Successful paths stop before the stack frame, not at verdict."
+}
