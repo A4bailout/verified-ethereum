@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Table-sumcheck fold is an exact state transition: weight factors, active halving, waiting invariance, iterated product (formal)",
+  "research_direction": "Pinned leanVM table-sumcheck prover state (Spec.Prover.Table): exact one-round and iterated tableFold transition.",
+  "claim": "Over pinned LeanVM.Prover.tableFold / tableFactor / foldHigh / TableState (Spec/Prover/Table.lean, the prover of the verifier's tableSumcheck: six tables, one coordinate bound per round, highest first), the fold is characterized exactly with no hypotheses. Let m = st.free - 1 be the coordinate one round binds. (1) free drops to exactly m, and there are exactly six weights and six column blocks after the fold, whatever the incoming state held. (2) Weight transition: table t < 6 has its weight multiplied by exactly tableFactor e (logs[t]) m c -- the equality factor 1 + e[m] + c while the bound coordinate is below the table's log-height, the bare challenge c at or above it -- and there is no seventh weight. (3) Column transition: an active table (m below its log-height) has every column replaced by foldHigh c, so each column's size exactly halves, including past the last column; a waiting table's columns are passed through untouched. (4) Zero locus: a weight after the fold vanishes iff it already vanished or its factor vanishes, and a factor vanishes iff below the height the equality coordinate equals 1 + c, or at/above the height the challenge is 0 -- the fold creates and destroys no other zeros. (5) Iteration: folding over any challenge list cs drops free by exactly |cs| (saturating at 0) and multiplies table t's weight by exactly the product over rounds i of tableFactor e (logs[t]) (st.free - 1 - i) cs[i], the factors at the coordinates bound highest-first; no other dependence on the challenges or columns enters the weight. (6) Waiting invariance: a table whose log-height is at most the free count left after all rounds waits at every round and its columns are exactly unchanged by the whole iteration, however the other tables fold. Hence the prover's running weights are exactly the verifier's tableWeights-style factor products accumulated round by round, and column data of waiting tables is never touched before its height is reached.",
+  "novelty": "Measured 2026-12-30 over the fresh research-branch tree at a79409c8 (1505 submissions) and 471 open PRs against research: the slug is free; tablefold, table fold, tablefactor, table factor and state transition occur in 0 submission filenames and in 0 open PR titles. Nearest neighbours measure different objects: leanvm-foldhigh-exact-fiber characterizes one column fold in isolation (entry formula, threshold halves, fiber), not the six-table state transition, the weight update, or iteration; leanvm-tableweights-exact-frontier is the verifier's closed-form weight product tableWeights, not the prover's round-by-round accumulation in TableState.weights; leanvm-tablepoly-cubic-coefficient-frontier extracts a round-polynomial coefficient; leanvm-mulline-exact-fiber is the coefficient-list line multiplication used inside termPoly; leanvm-tableevals-exact-spec reads the final column evaluations. None states the tableFold transition on (cols, weights, free), the active/waiting column dichotomy per table, the weight zero locus, the iterated factor product, or waiting-table invariance over a challenge list.",
+  "limitations": "Exact transition of the pinned tableFold only: it does not prove the table sumcheck sound, does not relate the accumulated weights to the verifier's tableWeights closed form beyond the shared tableFactor, and does not constrain column contents beyond exact halving of active columns and untouched waiting columns. States with other than six tables or ragged columns are covered by the same formulas (defaults read past the end), but the deployed prover always carries six tables. No claim about transcript, challenges derivation, or deployed parameter choices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-foldhigh-exact-fiber.json",
+      "relationship": "Nearest column neighbour: foldHigh entry formula, threshold halves at c = 0/1, odd-tail aliasing and exact fiber for one column. One column in isolation, not the six-table state transition, weights, free, or iteration."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-tableweights-exact-frontier.json",
+      "relationship": "Verifier-side neighbour: tableWeights closed-form product of equality/bare-challenge factors per table and its vanishing. The verifier's one-shot weight, not the prover's per-round accumulation in TableState."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-tablepoly-cubic-coefficient-frontier.json",
+      "relationship": "Round-polynomial neighbour: cubic coefficient of a table's tablePoly contribution, waiting versus active. Polynomial coefficients, not the state transition on cols/weights/free."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-mulline-exact-fiber.json",
+      "relationship": "Coefficient-list neighbour: mulLine exact fiber, the line multiplication inside termPoly/formPoly. Coefficient lists, not tableFold or TableState."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-tableevals-exact-spec.json",
+      "relationship": "Terminal neighbour: tableEvals/finalEvals read each folded column's single entry at the end. Final readout, not the per-round transition or its iteration."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "On 2026-12-30 the verified-ethereum slot freed when the affine-line claim ticket (#6380) was rejected on merit. Screening the fresh research tree and open PR titles for an unpriced protocol-linked anchor: tableFold/tableFactor in Spec.Prover.Table occur in 0 of 1505 submission filenames and 0 of 471 open PR titles, while its column fold and the verifier's weight product are credited separately. This ticket prices the prover state transition itself and its iteration over a challenge list.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-tablefold-state-transition-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-tablefold-state-transition-frontier.json with the pinned tools. Contribution.result is proved over Spec.Prover.Table plus Common.FieldLaws and specific Mathlib big-operator/char-two modules; locally the same source checks clean (warningAsError, trust 0) against a faithful characteristic-two stub transcribing foldHigh, tableFactor, TableState and tableFold exactly, with axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Candidate selection, coverage checks, proof and submission draft by Muse Spark (Meta AI) via Muse, directed by the account owner.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xC39caEf59a3038dfe2Fd9FC28f0E36CE170C4da8"
+  }
+}
