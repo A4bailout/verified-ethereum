@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS SHAKE256-320 padding exact frontier: 0x1F suffix, 0x9F at 135 bytes, Keccak pad separation, 136 suffix loss unreachable",
+  "claim": "Exact padding frontier of leanPCS's SHAKE256-320 hash (formal/Spec/Schemes/LeanPcsVerifier.lean at leanVM@10faa2fc), the hash of its Merkle trees (hashLeafWith/hashPairWith), transcript seed (claimSeedWith) and statement hashes (h40With), anchored to LeanPcs.shakePadBlock, LeanPcs.shakeAbsorbWith and LeanVM.Protocol.KeccakHash.padBlock/absorbBlockWith/rate/padLast. In six parts: (1) a remainder of at most 135 bytes pads to exactly one 136-byte block preserving the data as a prefix; (2) below 135 bytes the suffix byte at the data end is 0x1F, the last byte is 0x80 and every byte between is zero; (3) at exactly 135 bytes suffix and last byte merge to the single byte 0x9F with the data preserved; (4) a full 136-byte input would lose the suffix entirely, shakePadBlock b = b.modify 135 (xor 0x80), flipping the last data byte; (5) for every remainder up to 135 bytes the SHAKE pad differs from Keccak-256's padBlock (0x01 suffix), so the leanPCS hash padding is domain-separated from leanVM's Keccak-256 padding at the pad level; (6) shakeAbsorbWith at the block count shake256_320With uses, data.length/136, is exactly one final absorbBlockWith of shakePadBlock of the dropped remainder, whose length is data.length % 136, so the 136-byte suffix-loss case of part 4 is unreachable through shake256_320With for any data and any pure permutation.",
+  "novelty": "First padding frontier of the new leanPCS SHAKE256-320 hash at the rotated pin: LeanPcsVerifier.lean is new at leanVM@10faa2fc and upstream proves nothing of leanPCS (its header: 'Nothing is proved of leanPCS'), in particular no statement of shakePadBlock's suffix/last-byte dichotomy, its separation from Keccak-256's padBlock, or that shake256_320With's block count keeps the padded remainder at most 135 bytes. Deletion test: deleting the closest credited padBlock result (leanvm-keccak-padblock-exact, Keccak-256 0x01 pad) leaves the SHAKE 0x1F/0x9F boundary, the 136-byte suffix-loss defect boundary and the absorb block-count invariant fully independent; the mechanism is the FIPS 202 SHAKE suffix interacting with the 136-byte rate boundary and the absorb recursion, not a census, parameter table or positive helper exact-spec. Parts 4 and 6 together are the soundness content: the pad function alone is wrong on a full block, and exactly the caller's block count is what makes that unreachable.",
+  "prior_art": [
+    {
+      "reference": "Credited leanvm-keccak-padblock-exact (research/submissions)",
+      "relationship": "Keccak-256 padBlock exact frontier (0x01 suffix); does not state the SHAKE256-320 0x1F suffix, 0x9F merger at 135, separation from padBlock, or shakeAbsorbWith block-count invariant. Part 5 is stated against it."
+    },
+    {
+      "reference": "Open PR #2069 leanVM Keccak parameter conformance: padBlock 136",
+      "relationship": "Keccak-f[1600] parameters and Keccak-256 padBlock; no LeanPcs shakePadBlock content (GitHub search shakePadBlock: 0 hits)."
+    },
+    {
+      "reference": "Open PR #1969 leanvm-absorbwith-truncation-exact",
+      "relationship": "Keccak-256 absorbWith truncation frontier; different absorb recursion (KeccakHash.absorbWith, padBlock) from LeanPcs.shakeAbsorbWith/shakePadBlock."
+    },
+    {
+      "reference": "Open PR #1291 leanpcs-claim-codec-bijection and #6405 leanPCS claim bytes decode",
+      "relationship": "Claim encode/decode codec; no hash padding content. Disclosed because they occupy the neighbouring LeanPcs decode territory this piece avoids."
+    },
+    {
+      "reference": "Open PR #6407 leanPCS root wire exact frontier: takeRoot",
+      "relationship": "Root wire format; no SHAKE padding content."
+    },
+    {
+      "reference": "Upstream Spec/Schemes/LeanPcsVerifier.lean header at 10faa2fc",
+      "relationship": "Defines shakePadBlock/shakeAbsorbWith/shake256_320With and states nothing is proved of leanPCS; no padding theorem."
+    },
+    {
+      "reference": "Open PR #6408 leanVM Rust leanPCS claim codec, seed and statement equal LeanPcsVerifier",
+      "relationship": "Rust-to-Lean codec/seed/statement equality; no shakePadBlock padding frontier. Rescan 2026-12-30: GitHub shakePadBlock 0 hits, shake256_320 0 hits."
+    }
+  ],
+  "research_direction": "leanPCS SHAKE256-320 hash padding boundary over pinned LeanPcs.shakePadBlock/shakeAbsorbWith: suffix, domain separation, absorb block count",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "priority_evidence": "VE pin 21e342f / leanVM@10faa2fc predates this contribution.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fc/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "relationship": "Pinned declarations LeanPcs.shakePadBlock, LeanPcs.shakeAbsorbWith and LeanVM.Protocol.KeccakHash.padBlock are the anchors; the padding frontier is new.",
+        "title": "leanVM LeanPcsVerifier at 10faa2fc"
+      }
+    ],
+    "discovery_basis": "Pinned LeanPcsVerifier.lean: shakePadBlock XORs 0x1F at the remainder length and padLast (0x80) at byte 135 of a 136-byte block, so at remainder 135 they merge to 0x9F and at remainder 136 the suffix modify is out of bounds and only the last-byte flip remains; shake256_320With calls shakeAbsorbWith with wholeBlockCount = data.length / rate, which is exactly what keeps the padded remainder below 136. Header states nothing is proved of leanPCS."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-shake256-320-padding-boundary-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanpcs-shake256-320-padding-boundary-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Scanned the rotated VE pin (leanVM@10faa2fc): diffed Spec/Security against the local 1dc25498 baseline (new LeanPcsVerifier module, maxRecursions 16->32, leanPCS statements in Node/Aggregate, constraints moved into bus flushes), checked LIMITATIONS and Decode surfaces (Claim.decode/takeRoot found occupied by open PRs), selected the unoccupied SHAKE256-320 padding boundary, proved the six-part frontier locally in assembled form against the new-pin module source, and recorded the canonical/evidence and built-closure checks left for the claim lane."
+  },
+  "limitations": "States the padding boundary for shakePadBlock on remainders up to 135 bytes, the full-block 136-byte suffix-loss case, separation from KeccakHash.padBlock on the same remainders, and the absorb decomposition at shake256_320With's block count over a pure permutation (Id monad, as deployed over Keccak-f[1600]). It does not prove SHAKE256-320 collision resistance, Merkle/seed/statement binding beyond the pad level, or anything about remainders above 136 bytes fed directly to shakePadBlock, which no caller in the pinned Spec does."
+}
