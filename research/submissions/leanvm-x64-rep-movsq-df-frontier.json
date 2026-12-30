@@ -1,0 +1,80 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Agent-executed TCB-gap scan, frontier formalization, local Lean and six-kernel checker verification, and submission packaging, delegated by the account holder. No upstream issue or comment was filed, per track red-line rule.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9"
+  },
+  "claim": "At pinned leanVM@ce9d18fe2679, Contribution.result is a baseline-only frontier iff tying the x86-64 ELF decoder to the symbolic executor for rep movsq. First conjunct: NativeRustc.Binary.X64.decodeX64Instr on bytes [0xf3, 0x48, 0xa5] at pc 0x1000 returns exactly .ok (.regular .W64 .W64 (.movs true), 3), so a linked file containing rep movsq passes the decoder as that instruction. Second conjunct: for each Bool b, the forward-copy soundness statement quantified over every label table, environment, symbolic states S and S', machine data m with m.df = b, placed range, continuation, jump continuation and postcondition -- env.WFRo, Match env S m and S.repMovsq = some S' plus the continuation meeting the postcondition on every m' matching S' with MovsKept m m' imply Effects.All post of Operation.movs true interpreted on m -- holds if and only if b = false. Sufficiency is the upstream ok_rep_movsq. Necessity is a concrete witness with df = true and RCX = 1: RSI = 4096 and RDI = 4104 in two mapped 8-byte regions, S the initial symbolic state with RSI/RDI the region pointers and RCX the literal 1, so S.repMovsq succeeds and describes RSI = 4104, RDI = 4112, RCX = 0; the executor instead copies the word and steps RSI and RDI down by 8, so the forward postcondition fails. The direction flag is not part of Match, so this iff is exactly the hypothesis the symbolic step cannot see.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-x64-rep-movsq-df-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/leanvm-x64-rep-movsq-df-frontier.json --lean. Locally at leanVM@ce9d18fe2679, Lean 4.36.0: elaborate the artifact imports (Bridge.Elf.Binary.DecodeX64, Elf.X64.RepMovs) and source with lake env lean --trust=0 in formal/Proofs/elf; zero errors, axioms exactly propext, Classical.choice, Quot.sound. Hosted-equivalent kernels replicated locally on the leanexport of Contribution.result: leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche and con-ron all accept (rc=0); exact sizes and times are in the package README."
+  },
+  "kind": "lemma",
+  "limitations": "Documented-boundary frontier, stated plainly: the pinned TCB already records that the decoder accepts rep movsb/movsl/movsq, that no proved program contains one, and that a linked file holding one would run its string moves in the direction of the caller's direction flag; Elf.X64.RepMovs already proves the df = false direction (ok_rep_movsq, step1_rep_movsq) and its header already notes df is not part of Match. This record does not claim a caller-reachable bug, a defect in any proved program, or that any in-tree caller leaves DF set. What is new is the exact iff at the decoder/executor interface: the accepted encoding, and necessity of df = false for the symbolic forward-copy postcondition, witnessed at RCX = 1 copying backward. Scope is rep movsq at 64-bit address size only (not movsb/movsl, not stos, not 32-bit addressing), the Operation.interp/Effects.All surface (require_access continuations discharged, non-memory effects rejected), and it inherits everything TCB.md lists as checked or trusted, including Kraken's permission-free memory model.",
+  "novelty": "Dedup checked fresh 2026-12-29, three layers. Credited records: the only merged research record mentioning repMovsq/ok_rep_movsq is leanvm-elf-x64-movsqiter-split-exact-frontier (symbolic iteration composition and success/failure splits; it explicitly does not reprove step1_rep_movsq soundness against Kraken semantics and says nothing about df or the decoder). Other neighbours are disjoint: kraken-rep-movsb-byte-origins (byte-width REP MOVSB continuation criterion in Kraken, no symbolic executor, no decoder), kraken-x64-cld-std-direction-flag-frontier (cld/std set and clear df; its limitations explicitly exclude string-operation df consumption), kraken-x64-rep-string-count-exact (repString count/address-size semantics), and leanvm-decodex64-stos-rejection-defect (decoder rejects stos while rep movs certifies; no df frontier). Open PRs: GitHub search in MuncleUscles/verified-ethereum for movsq and for movs returns no open PR. Closed PRs disclosed: #4725 (decoder rejects cld/std/stos/non-rep movs while rep movs decodes and matches), #4240 (repMovsq iteration/acceptance frontier attempt, unmerged), #4751 (MovsKept invariant frontier, unmerged), and #4269 (Kraken movs/stos df step-sign frontier at the interpreter level, closed unmerged; no decoder acceptance and no symbolic-executor Match/repMovsq postcondition). None of these states the decoder-acceptance plus forward-copy-soundness-iff-df-clear frontier proved here. Disclosure: this is a documented TCB boundary, not a newly discovered defect; its value is pinning the exact hypothesis (df = false, invisible to Match) that any future proved program containing rep movsq, or any caller-side DF guarantee, must discharge.",
+  "prior_art": [
+    {
+      "reference": "leanVM@ce9d18fe2679 formal/Proofs/lean_sig_asm/TCB.md (rep movs bullet)",
+      "relationship": "Records that the decoder accepts rep movsb/movsl/movsq, the frame lemmas cover them, no proved program contains one, and a linked file holding one would run string moves in the caller's DF direction. This record turns that boundary into the exact iff."
+    },
+    {
+      "reference": "leanVM@ce9d18fe2679 formal/Proofs/elf/Elf/X64/RepMovs.lean (ok_rep_movsq, step1_rep_movsq)",
+      "relationship": "Upstream df = false soundness of the symbolic forward step, reused for the sufficiency direction; its header notes df is not part of Match. Necessity and the decoder conjunct are new."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum merged record leanvm-elf-x64-movsqiter-split-exact-frontier",
+      "relationship": "Symbolic movsqIter composition/split frontier; explicitly does not reprove rep-movsq soundness against Kraken semantics. Complementary, not overlapping."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum merged records kraken-rep-movsb-byte-origins, kraken-x64-cld-std-direction-flag-frontier, leanvm-decodex64-stos-rejection-defect",
+      "relationship": "Byte-width movsb origins, cld/std df control (excluding string df consumption), and stos decoder rejection respectively; none binds decoder acceptance to the symbolic forward-copy postcondition or proves df necessity."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum closed PRs #4725, #4240, #4751, #4269",
+      "relationship": "Decoder string-family rejection, repMovsq acceptance attempt, MovsKept invariant frontier, and Kraken-level df step-sign frontier; all closed unmerged and none states this iff. Disclosed as the closest prior attempts."
+    }
+  ],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "TCB/LIMITATIONS frontier scan 2026-12-29 after PR #6231 (XMSS-Arm wrapper) was merit-rejected as a routine companion and the explicit-gap surface was found otherwise saturated; the account holder chose submitting the best available candidate, and rep movsq df necessity was the cheapest buildable frontier (Elf imports present locally, unlike the installAll EthLib build and the WOTS+ textbook surface). Dedup checked fresh 2026-12-29: credited records grepped for repMovsq/ok_rep_movsq (only movsqiter-split), GitHub PR search movsq/movs open (none) and closed (#4725/#4240/#4751/#4269 disclosed). Witness pinned from Elf/X64/RepMovs.lean (hdf : m.df = false, delta -8 under df) and Elf/X64/BinaryTest.lean decodeX64_rep_movs before drafting.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "priority_evidence": "TCB.md rep movs bullet: the x86-64 decoder accepts rep movsb, rep movsl and rep movsq, the frame lemmas cover them, but no proved program contains one; a linked file whose proved code held one would pass the decoder, and its string moves would run in the direction of the direction flag that the caller left.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/lean_sig_asm/TCB.md",
+        "relationship": "Documents the decoder-acceptance/DF boundary this record states as an exact iff.",
+        "title": "leanSPHINCS and leanXMSS machine-code proof TCB"
+      },
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "priority_evidence": "RepMovs.lean header: the direction flag is not part of Match; the rep movsq copies upward only while it is clear. ok_rep_movsq and step1_rep_movsq both assume hdf : m.df = false.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/elf/Elf/X64/RepMovs.lean",
+        "relationship": "Defines SState.repMovsq, MovsKept and the df = false soundness reused for sufficiency; necessity is the new direction.",
+        "title": "rep movsq with the direction flag clear"
+      },
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "priority_evidence": "BinaryTest.lean decodeX64_rep_movs: [0xf3, 0x48, 0xa5] decodes to rep movsq with length 3, and every other 0xF3 form stays rejected.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Proofs/elf/Elf/X64/BinaryTest.lean",
+        "relationship": "Upstream kernel test of the decoder acceptance stated as the first conjunct here.",
+        "title": "Kernel-checked ELF64 binary bridge tests for x86-64"
+      }
+    ]
+  },
+  "research_direction": "rep movsq decoder/executor frontier: accepted encoding, forward-copy soundness iff DF clear, RCX = 1 backward-copy necessity witness",
+  "schema_version": 3,
+  "title": "leanVM x86-64 rep movsq: decoder accepts f3 48 a5 and symbolic forward copy is sound iff DF is clear (formal)"
+}
