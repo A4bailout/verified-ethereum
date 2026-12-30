@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Rust verify_bus_balance, with its GKR, sumcheck and helpers, equals the imported verifyBusBalance at 10faa2fc for every layout",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Vph.result` proves that the Rust bus phase of the leanVM verifier, `verify_bus_balance` (crates/verifier/src/bus.rs L124-234), is the imported, unchanged specification `verifyBusBalance` (formal/Spec/Verifier/Bus.lean L168-198): for every layout `L` and every continuation `k`, the Rust phase followed by `k` and `verifyBusBalance L` followed by `k` are the same `VerifierProgram`. So they read and sample the same transcript values in the same order, with checks on (transcript.checked() true), fail on the same values, and return the same column claims, bytecode point and value, GKR point and the three trees' totals; each table's forms agree as polynomials (the same value at every column vector).\nThe Rust is transcribed by hand as `let`s in the statement, with everything the phase calls: verify_gkr_grand_products (bus.rs L23-58), bus_layout (L80-94), the sumcheck (transcript.rs L284-303, L312-326), eq_kernel, multilinear_eval, eq_eval, dot, padding_weight, index_mle, poly_eval, stack_offsets and Placement::eq_above (multilinear.rs L7-148), and `Form`'s add_scaled and evaluate (layout.rs L19-51), the BTreeMap written as its sorted entries. The transcript's calls are the specification's primitives (next_scalar is readScalar, samples is sampleChallenges, a failed require is fail). The Rust layout is the image of `L`: each form's terms inserted into a BTreeMap, and `layout.tables` the specification's `tables`. There are no hypotheses.\nThis is a part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\") at this commit: the bus phase with its fingerprint over the equality weights of four challenges.",
+  "novelty": "New:\n1. The first proof at this commit, or at any commit since b813e679, that the Rust verify_bus_balance equals the specification. Since our #446 (b813e679) every part changed: the slot weights are now eq(slot_point, x) over four challenges (then sixteen independent challenges after a grind), the bytecode's share of its leaf is one value read from the proof, the GKR and the sumcheck lost their proof-of-work grinds, and the field is 192-bit (then 128-bit).\n2. The whole phase in one theorem with no assumed step: the GKR, the sumcheck and every helper are transcribed and proved here, not taken from dependencies.\n3. A program equality for every continuation, which a later proof of the walk can compose with directly.\nReused or proved again: the method of our #446, #420 and #409 at b813e679 (no code from them). Observed difference, not a defect: the Rust keeps each form as a sorted map, the Lean as a list in insertion order; the values agree. Upstream's machine-code proof covers the separate rustc_vm verifier, not crates/verifier.",
+  "limitations": "A hand transcription (lines above), not an extraction. The transcript itself (its sponge) is not modelled: its calls are read as the specification's primitives. build_layout is not covered: the Rust layout is taken as the image of the Lean layout. The field and E::pow are upstream's. Indexing is written as getD, take and modify where the Lean does the same; the Rust panics where an index is out of range (for example a block owner of 6 or more, more than 16 tuple coordinates, a form naming a column past its table's width), which the model does not show. Replay mode, where checked() is false and two checks are skipped, is not covered. The table phase and keccak_claims, which also changed at this commit, are not covered.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for the leanVM verifier's bus phase.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Bus.lean",
+      "relationship": "The specification, imported unchanged: sumcheckRoundPoly/sumcheck L33-50, gkrStep/gkrLayers/verifyGkrGrandProducts L77-111, fingerprints L131-135, blockForm L139-142, accumulateSide L147-161, verifyBusBalance L168-198; Layout.lean (Form L116-135, stackOffsets L104-110, busLayout L684-689) and Multilinear.lean."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src",
+      "relationship": "The Rust transcribed: bus.rs L23-234, transcript.rs L134-145, L183-191, L284-326, multilinear.rs L7-148, layout.rs L15-83, L141-162, field.rs L127-133, L227-231, lib.rs L127-129."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it. A part of it is proved here: the bus phase of crates/verifier, as a hand transcription."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/446",
+      "relationship": "Our credited #446 (leanVM b813e679): the Rust verify_bus_balance of that commit simulates its verifyBusBalance, with #420 (GKR) and #409 (sumcheck) as dependencies. Every routine has changed since; nothing of it is imported here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/296",
+      "relationship": "Credited #296 (another account, earlier commit): the side loop of verify_bus_balance against a copy of accumulateSide. Superseded in substance by #446; not used here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/rustc_vm/vm/src/bus.rs",
+      "relationship": "Upstream's machine-code proof covers this separate no_std verifier (rustc_vm), which has its own bus code and uses crates/verifier only as a test reference; it says nothing about crates/verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6440",
+      "relationship": "Open #6440 (another account, Lean only): a collapse of the new bus fingerprint at slot coordinate a3 = 1. It does not treat the Rust."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/bus.rs",
+        "title": "leanVM verifier (Rust)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Transcribed by hand; MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc, the commit the track pins."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Bus.lean",
+        "title": "leanVM verifier specification (Lean)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imported as a library module; nothing is copied. MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc, the commit the track pins."
+      }
+    ],
+    "discovery_basis": "The pin move to 10faa2fc (bus fingerprint over equality weights, bytecode-share sumcheck removed); the track's PRs up to #6461 on 2026-12-30: none proves the Rust bus phase at this commit."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rust-verify-bus-balance-equals-verifybusbalance.json",
+    "reproduce": "pnp check research/submissions/leanvm-rust-verify-bus-balance-equals-verifybusbalance.json --lean"
+  }
+}
