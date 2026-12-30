@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS 160-bit RBR soundness sharpness, ArkLib pairwise-lane impossibility (66/68 vs 2/68), and parametric SHAKE256-320 Merkle/verifyReadWith soundness",
+  "claim": "Proves a single coupled theorem (`LeanPcsSoundness.result`, zero self-defined statement constants, 35 pinned Spec symbols) over `Spec.Schemes.LeanPcsVerifier` in `leanVM@10faa2fc` establishing four results: (1) exact integer 160-bit [DKT26]/[Jo26] round-by-round soundness certificates for all 17 valid sizes (`16 <= n <= 32`, 68 levels) of `LeanPcs.ladder`, `queryTable`, and `foldGrindingTable`, including OOD, level-0 epsilon-batching, multi-lane fold, query+lambda shift (with next-level list size `L'`), and residual bounds; (2) universal fold-grinding sharpness across all 61 nonzero-grind levels (for EVERY valid Johnson-MCA slack `(e', s')` meeting the query bound, reducing `foldGrindingBits` by 1 strictly violates the 160-bit `[Jo26]` fold bound `> 2^192`) together with an exact unconditional classification of leanVM's deployed ArkLib pairwise-lane bound (strictly violated for every valid slack on 66/68 levels; satisfied on exactly `(n=17, i=2)` and `(n=18, i=2)`), proving `LeanPcs` strictly requires `[Jo26]` Thm 4.4 multi-lane correlated agreement; (3) parametric `LeanPcs.openWith` SHAKE256-320 Merkle-path extraction and root authentication soundness for arbitrary permutation `pi : KeccakState -> Id KeccakState` (exact query count/order preservation, `width` leaf length, `width - row` zero-padding prefix, `path.length = height`, and recomputed `height`-step Merkle climb equals `root`); and (4) end-to-end `LeanPcs.verifyReadWith` execution characterization: acceptance implies `LeanPcs.ValidSize claim.point.length`, exact per-level opening counts matching `levels[j].whir.queries`, level-0 leaf authentication to `claim.commitment.root` (`lanes` width, `levelHeight` path), exact `read.scalars.length` matching `crates/aggregation/src/lean_pcs_opening_proofs.rs:stream_len`, and exact scalar-stream cap `<= 137`, attained at `n = 31` (`137`) with `118` at `n = 32`.",
+  "novelty": "Closes the unproved parameter and verifier gap explicitly noted in `formal/Spec/Schemes/LeanPcsVerifier.lean` (\"Nothing is proved of leanPCS\", \"which no proof checks\", \"No theorem bounds either\") at pinned `leanVM@10faa2fc`. Compared with concurrent PR #6419 (existential 160-bit dyadic certificates only), PR #6417 (`LeanPcs.ladder` structural/admission properties only), PR #6422 (guest hint stream frontier), and PR #6413 (SHAKE256-320 byte-padding frontier), this contribution adds three strictly new machine-checked results: (a) universal lower-bound sharpness of all 61 nonzero `foldGrindingBits` entries and unconditional 66/68 vs 2/68 impossibility of ArkLib's pairwise-lane `2^(ell-1)*exc` bound across ALL valid Johnson-MCA slacks `(e', s')`, proved via analytical monotonicity (`list_anti`, `excHi_anti`, `cross_ident`) + maximal-slack certificates; (b) parametric `LeanPcs.openWith` Merkle-climb authentication soundness via `pairUp_spec`, `climbLevels_spec`, and `leaves_foldlM_inv`; and (c) end-to-end `LeanPcs.verifyReadWith` monadic execution, level-0 root authentication, and exact `read.scalars.length <= 137` cap via definitional `LeanPcs.run` reduction lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Pinned LeanPcs verifier specification (`ladder`, `queryTable`, `foldGrindingTable`, `openWith`, `verifyReadWith`) explicitly noting no proofs or parameter bounds exist yet."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/search.rs",
+      "relationship": "Unverified f64 floating-point parameter search used to pick `queryTable` and `foldGrindingTable`; replaced here with exact integer certificates plus universal sharpness/impossibility proofs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/Proofs/lean_vm/LeanVM/Protocol/Whir/Params/Cert.lean",
+      "relationship": "Upstream ArkLib pairwise-lane WHIR certificate for legacy WHIR parameters; we prove its pairwise-lane fold bound is unconditionally impossible on 66/68 LeanPcs levels."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6419 (leanpcs-rbr-production-160bit-certificate)",
+      "relationship": "Concurrent PR certifying existential 160-bit dyadic upper bounds only; does not prove universal fold-grinding sharpness (61/61), ArkLib pairwise-lane impossibility (66/68 vs 2/68), `openWith` Merkle authentication, or `verifyReadWith` execution/scalar-stream cap."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6417 (leanpcs-ladder-exact-frontier)",
+      "relationship": "Concurrent PR proving `LeanPcs.ladder` structural/admission properties; does not prove 160-bit soundness/sharpness, ArkLib impossibility, `openWith`, or `verifyReadWith`."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6422 (leanpcs-guest-hints-exact-frontier)",
+      "relationship": "Concurrent PR on guest hint streams; does not characterize `openWith` Merkle-path extraction/climbing, `verifyReadWith` scalar-stream length, or RBR parameter sharpness."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6413 (leanpcs-shake256-320-padding-boundary-exact-frontier)",
+      "relationship": "Concurrent PR on SHAKE256-320 byte padding; does not prove `openWith` tree climbing or `verifyReadWith` soundness."
+    }
+  ],
+  "research_direction": "IV-D: leanVM@10faa2fc LeanPcsVerifier 160-bit RBR soundness sharpness, ArkLib impossibility, and Merkle/verifyReadWith soundness.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "leanVM Spec.Schemes.LeanPcsVerifier",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Definitions characterized (`ladder`, `openWith`, `verifyReadWith`, `ValidSize`, `securityBits`); no code copied.",
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8f predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/lean_pcs_opening_proofs.rs",
+        "title": "leanVM aggregation leanPCS opening proofs (stream_len)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Motivates the exact `read.scalars.length` formula and `<= 137` cap (peak at `n = 31`, `118` at `n = 32`).",
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8f predates this submission."
+      }
+    ],
+    "discovery_basis": "Inspected all new/changed Spec files in leanVM@10faa2fc, open PRs #6404-#6423 on MuncleUscles/verified-ethereum, and leanVM's upstream Cert.lean/search.rs/lean_pcs_opening_proofs.rs. Found that `Spec/Schemes/LeanPcsVerifier.lean` has zero upstream proofs, `search.rs` uses f64 floats, and no prior PR proves universal fold-grinding sharpness (61/61), unconditional ArkLib pairwise-lane impossibility (66/68 vs 2/68), parametric `LeanPcs.openWith` Merkle-climb authentication, or end-to-end `LeanPcs.verifyReadWith` execution and scalar-stream cap (`<= 137`)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-sharpness-merkle-soundness.json",
+    "reproduce": "Run `pnp check research/submissions/leanvm-leanpcs-sharpness-merkle-soundness.json --lean` under verified-ethereum Policy v7 (`6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb`, pinned leanVM `10faa2fc`). Locally verified with all 6 independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron), Policy v7 audit_driver (stmt_bytes=19,043 B, 0 self-defs, axioms=[Classical.choice, Quot.sound, propext]), and IntakeProbe (fallen=0). Bundle SHA-256: `2b5e43f61a475dfab8ae7bbac4d0ed5bd9f7d2ca9c8e9dd134d2374c67f42f89`; statement_hash: `70817a92ebb66343f5ce889bfa702634c8e563216c53164a0bec02ec091d7a71`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed and proved `LeanPcsSoundness.result` over `Spec.Schemes.LeanPcsVerifier`: generated exact integer Johnson-MCA soundness and maximal-slack certificates for all 68 levels, proved analytical monotonicity (`list_anti`, `excHi_anti`, `cross_ident`) for universal sharpness and ArkLib impossibility, proved parametric `LeanPcs.openWith` Merkle-climb authentication soundness, and proved end-to-end `LeanPcs.verifyReadWith` execution and scalar-stream cap (`<= 137`)."
+  },
+  "limitations": "Parts (1)-(2) certify the exact integer arithmetic soundness and sharpness/impossibility inequalities of the [DKT26]/[Jo26] Johnson-MCA round-by-round error expressions rather than formalizing the underlying [Jo26] Theorem 4.4 multi-lane correlated-agreement theorem or random-oracle cryptographic security of SHAKE256-320. Parts (3)-(4) prove structural and Merkle-authentication invariants of `LeanPcs.openWith` and `LeanPcs.verifyReadWith` over `Id` for arbitrary permutation `pi`, not Rust-to-Lean implementation equivalence or full interactive knowledge extraction of `LeanPcs.verify`."
+}
