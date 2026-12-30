@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS claim hints exact truncation bound: leanPcsClaimHints reads exactly 42+24(n+2) bytes, sharp (formal)",
+  "claim": "leanVM's leanPCS claim hints read exactly the claim encoding and no more: for every number of variables n and every byte bound m, the guest prover's leanPcsClaimHints n is invariant under truncating its input bytes to the first m bytes (for every input) if and only if m is at least 42 + 24*(n+2), the exact length of a leanPCS claim encoding (2-byte header, 40-byte commitment root, then the out-of-domain value, the n point coordinates and the value at 24 bytes each). Below that bound the last element entry already changes on an input whose final byte is 1, so the bound is sharp; at or above it the root entry and every element entry read only slices inside the bound. leanPcsClaimHints is new at leanVM@10faa2fcad8f with the leanPCS aggregation component and has no prior PR or evidence entry in this track.",
+  "novelty": "First exact characterization of the pinned leanVM guest prover's LeanVM.Guest.Prover.leanPcsClaimHints at leanVM@10faa2fcad8f: the symbol, its stream names lean_pcs_root and lean_pcs_elem, and this slug have zero prior PRs and zero evidence entries in this track, and the function did not exist at the previous pin ce9d18fe, before leanPCS statements entered the aggregation. Upstream gives only the definition and a doc comment. This submission proves the exact input frontier: truncation invariance for all inputs holds iff the bound reaches the full claim encoding length 42 + 24*(n+2), with an explicit sharpness witness below the bound.",
+  "prior_art": [
+    {
+      "reference": "leanVM Spec Guest Prover (pinned upstream leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7, formal/Spec/Guest/Prover.lean)",
+      "relationship": "leanPcsClaimHints itself, in the Spec targetRoot, with lowBytesWord and LeanPcs.elementOfBytes. Upstream gives the definition; this submission proves its exact truncation frontier."
+    },
+    {
+      "reference": "leanPCS guest hints exact frontier (PR #6422, open)",
+      "relationship": "Nonemptiness of the whole opening-proof hint stream iff LeanPcs.verify accepts. Different function and question: this submission is about how many input bytes the claim hints alone read, for every n and bound, with no verifier run."
+    },
+    {
+      "reference": "leanPCS guest owner/tie and Merkle cap exact frontiers (PR #6412, #6433, open)",
+      "relationship": "The Merkle walk ties, owners and cap of a level's openings. This submission touches none of those; it characterizes the claim-byte slices feeding lean_pcs_root and lean_pcs_elem."
+    }
+  ],
+  "research_direction": "Exact input-length frontier of leanVM's leanPCS claim hints (leanPcsClaimHints), the guest prover's reading of a claim encoding.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pin increment ce9d18fe..10faa2fcad8ff4b03b049d722e8d1549497084e7: Spec/Security/Bridge changed files read at both pins; leanPcsClaimHints is in the new raw-leanPCS-statement section of formal/Spec/Guest/Prover.lean. Dedup fresh 2026-12-30 via authenticated GitHub API search in MuncleUscles/verified-ethereum is:pr: slug leanpcs-claim-hints-truncation-bound-exact total 0; leanPcsClaimHints total 0; lean_pcs_root total 0; lean_pcs_elem total 0. Research branch slug check: submissions and artifacts JSON both 404. Evidence branch index.json fetched fresh (7135498 bytes): slug 0, leanPcsClaimHints 0. Single import Spec.Guest.Prover is a Spec library module at the new pin, also imported by open PRs #6412/#6433 in this track. Proof: slice take/drop commutation inside the bound for invariance, and a last-byte witness with the final element entry extracted for sharpness; no equation lemmas referenced."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-claim-hints-truncation-bound-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanpcs-claim-hints-truncation-bound-exact.json against the pinned verified-ethereum policy; locally, assemble stub/Stub.lean + src/source.lean and compile with Lean 4.36, then #print axioms Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact leanPcsClaimHints truncation-bound characterization in Lean 4.36; the statement and proof are original to this submission."
+  },
+  "limitations": "The frontier is about input-byte dependence of the claim hints alone: it does not prove the hints equal the claim's root, out-of-domain value, point and value for a decoded claim, nor anything about the opening-proof stream, Merkle levels, or verifier acceptance. It pins exactly which bytes of the encoding the guest prover's claim hints can see, which is the step those arguments consume."
+}
