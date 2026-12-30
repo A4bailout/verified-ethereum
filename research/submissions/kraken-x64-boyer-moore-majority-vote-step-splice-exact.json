@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken x64 Boyer-Moore majority-vote step splice exact: zero-count reset and count select (formal)",
+  "claim": "For the pinned Kraken x64 semantics (Kraken 6930e39c, Kraken/X64/Semantics.lean over Kraken/X64/Syntax.lean), one Boyer-Moore majority-vote step is exact for every 64-bit candidate a in rbx, count b in rcx and next element x in rdx, with rsi holding zero and all arithmetic wrapping. First cmp rcx, rsi; cmove rbx, rdx leaves rbx holding v, the next element x when the count is zero and the old candidate a otherwise, with status exactly the cmp flags of c = b - 0 (carry, auxiliary-carry and overflow from the subtraction, sign, zero and parity from c). Then mov/inc and mov/dec form the count neighbours u = b + 1 in r8 and d = b - 1 in r9, mov rcx, r9 presets the count to d, and cmp rdx, rbx leaves status exactly the cmp flags of e = x - v with rbx still holding v. Finally cmove rcx, r8 leaves rcx holding w: u when e is zero, i.e. when the next element equals the possibly reset candidate, and d otherwise. So a zero count restarts the candidate at x with count one, a matching element increments the count and a differing element decrements it: the pair (rbx, rcx) is the updated majority-vote state, with direction flag, memory and vector registers preserved throughout.",
+  "novelty": "First Boyer-Moore majority-vote step splice for Kraken x64: the zero-count candidate reset, the count-neighbour formation and the equality-selected count update in one exact statement, including the exact cmp flag state at each stage. No credited or open Kraken record states this composition (PR searches in MuncleUscles/verified-ethereum: boyer 0, majority-vote 0, slug 0; majority 11 hits are the SHA-256 majority-bit function and unrelated records; research submissions tree 1490, majority/boyer 0; bricks verified-ethereum indexed 309, majority/boyer both 0).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4407",
+      "relationship": "Nearest name neighbour (disclosed): Kraken SHA-256 ch/maj exact, the bitwise majority function of three words. That record is a Boolean circuit law; the present record is the Boyer-Moore streaming majority-vote state step, no SHA claim here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4428",
+      "relationship": "Nearest mechanism neighbour (disclosed): cmp+setb/setl ordering materialization and cmp+cmova/cmovg unsigned/signed maximum frontier. That record is a single comparison selection; the present record chains a zero-count reset into an equality-selected count update, with exact cmp flags at each stage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5083",
+      "relationship": "Kraken x64 subtraction-Euclid step with cmp/cmova/cmovb preserving Nat.gcd (disclosed): conditional selection for Euclid, no majority-vote claim here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5144",
+      "relationship": "Kraken x64 bounds-checked select sub/cmp/cmova (disclosed): a single unsigned range select, distinct from the candidate/count pair update."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6367",
+      "relationship": "Own in-judging Kraken x64 Kadane maximum-subarray step splice piece (disclosed): restart-or-extend signed-maximum selections. The present record is an equality-selected candidate/count update, no subarray claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6310",
+      "relationship": "Own Kraken x64 Bezier de Casteljau midpoint splice piece (merit-rejected 0 points, disclosed): edge and curve midpoints. That Bezier face is closed; no subdivision claim here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6049",
+      "relationship": "Own credited Kraken x64 exponential moving average splice piece (150 points, disclosed): a residual arithmetic-shift average update, no conditional-selection claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5162",
+      "relationship": "Own credited Kraken x64 Float32 transport piece, the first credited result on this track; float conversion, unrelated to majority vote, disclosed as own credited work."
+    }
+  ],
+  "research_direction": "Kraken x64 semantics: exact Boyer-Moore majority-vote step splice.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Semantics.lean",
+        "title": "Kraken X64 Semantics at the track pin",
+        "authors": [
+          "kevaundray/kraken contributors"
+        ],
+        "relationship": "Operation.interp (cmp, cmovcc, mov, inc and dec arms), CondCode.interp, StatusFlags.from_result, MachineData.setReg and Reg64s.get proved over directly by import; no transcription.",
+        "priority_evidence": "Kraken pin long predates this submission; the splice theorem and proof are original to this record."
+      },
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/X64/Syntax.lean",
+        "title": "Kraken X64 Syntax at the track pin",
+        "authors": [
+          "kevaundray/kraken contributors"
+        ],
+        "relationship": "Operation, CondCode, RegOrMem, Operand, Reg and Width are the pinned declarations in the root statement.",
+        "priority_evidence": "Kraken pin long predates this submission."
+      }
+    ],
+    "discovery_basis": "VE slot refill 2026-12-29 after own #6310 Bezier de Casteljau midpoint splice was merit-rejected 0 points closed, with #6367 Kadane in judging and one VE cap slot open (limit 2): screened Kraken x64 surfaces reachable from Kraken.X64.Semantics against PR searches in MuncleUscles/verified-ethereum (boyer 0, majority-vote 0, slug 0, majority 11 with SHA-256 maj #4407 nearest disclosed; Bresenham, Morton, Gray code, median-of-three, CRC-32, UTF-8, base64, Collatz, Josephus, Heron sqrt and SWAR popcount occupied; subset-sum/bitset, Bezier, Romu/RNG, stencil, time-integration/filter, dispatch, materialization, lea and Fibonacci faces closed), research submissions tree (1490 entries, majority/boyer 0) and pnp bricks verified-ethereum (309 indexed, majority/boyer queries both 0 matches). Own open VE PRs re-scanned before claiming: only #6367. Triviality probe before packaging: each of the 3 root parts tried with simp, simp_all and grind, 0 of 3 close under any tactic. Proof verified locally by lean --trust=0 on the real pinned Kraken olean stack, axioms propext/Classical.choice/Quot.sound, with state, candidate, count, element, differences and neighbours named by binders of type BitVec (Width.bits .W64)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-x64-boyer-moore-majority-vote-step-splice-exact.json",
+    "reproduce": "pnp check research/submissions/kraken-x64-boyer-moore-majority-vote-step-splice-exact.json with the pinned verified-ethereum config; artifact source compiles under Lean 4.36.0 --trust=0 importing Kraken.X64.Semantics, no sorry, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the x64 Boyer-Moore majority-vote step splice after PR, submissions-tree and bricks collision scans on 2026-12-29, screening the Kraken x64 surfaces and dropping the closed subset-sum/bitset, Bezier, Romu/RNG, stencil, time-integration/filter, dispatch and materialization faces and the occupied Bresenham, Morton, Gray-code, median, CRC, UTF-8, base64, Collatz, Josephus, Heron and popcount objects; proved the zero-count candidate reset, count-neighbour formation and equality-selected count update with exact cmp flag states in Lean against the pinned declarations, root statement in pinned declarations only, with a per-part triviality probe (0 of 3 parts close under simp/simp_all/grind)."
+  },
+  "limitations": "One majority-vote step at 64-bit wrapping arithmetic only: it does not classify whole-stream scans, loop invariants over an array in memory, the final majority verification pass, or non-wrapping count bounds."
+}
