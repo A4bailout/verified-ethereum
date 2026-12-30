@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM RPM recorded query log equals VCVio logging oracle exact frontier (formal)",
+  "claim": "For the pinned leanVM random-permutation model (Security.Probability at leanVM 10faa2fcad8f), where an adversary game is an Rpm.Comp computation asking coins and permutation calls and Rpm.recordQuery records every query with its answer into an Rpm.Log (oldest first), and for VCVio at de1c84d6a948: for every game and every initial log, with no hypotheses, the recorded RPM run embedded query-by-query into VCVio OracleComp over the specification OracleSpec.ofFn Rpm.Query.Answer equals the same embedded game run under VCVio's OracleSpec.loggingOracle, with the initial log prefixed to the VCVio QueryLog. The two logs agree entry for entry, in order, including coin and permutation queries alike, so VCVio logging-oracle machinery (log provenance, entry location between states, log-length and query-bound transfer) applies to RPM adversary transcripts exactly as recorded, and conversely every VCVio logged run of an embedded game is the RPM recorded transcript.",
+  "novelty": "The first exact identification of Security.Probability's Rpm.recordQuery/Rpm.Log transcript with VCVio's OracleSpec.loggingOracle QueryLog. Prior recordQuery results stay inside the RPM (value transparency and log append, transcript budget); no verified-ethereum result mentions loggingOracle or withLogging. This is distinct from the merged probability conformance (Rpm.Pr versus VCVio prEvent for coin computations) and the open budget conformance (QueryCostAtMost versus IsQueryBoundP): the present equality is about the ordered query/answer transcript itself, the object Security soundness arguments inspect to locate permutation queries in a game.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #4389 (closed): leanVM recordQuery exact frontier: recording is value-transparent and log appends",
+      "relationship": "Recording semantics inside the RPM; no VCVio OracleComp, loggingOracle or QueryLog."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #3423 (open): leanVM recordQuery transcript budget exact",
+      "relationship": "Budget bound on the recorded transcript inside the RPM; does not identify the log with VCVio loggingOracle output."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #2352 (closed): leanVM loggedOracles exact: log append, prefix preservation, entry order",
+      "relationship": "Logged-oracle algebra in the older model; no VCVio loggingOracle identification for Rpm.recordQuery."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6352 (merged): leanVM RPM probability equals VCVio event probability exact conformance frontier",
+      "relationship": "Identifies Rpm.Pr with VCVio prEvent for coin computations; distinct from the present ordered-transcript identification for full games."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6356 (open): leanVM RPM permutation-call budget equals VCVio query bound exact frontier",
+      "relationship": "Identifies the budget predicate with IsQueryBoundP; distinct from the present log equality, which carries the entries themselves."
+    }
+  ],
+  "research_direction": "leanVM Security adversary transcript: exact conformance of Rpm.recordQuery/Rpm.Log with VCVio OracleSpec.loggingOracle QueryLog.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-check dedup 2026-12-29: GitHub slug 0, theorem name recordQuery_eq_loggingOracle 0, loggingOracle 0, withLogging 0, recordQuery VCVio 0 in verified-ethereum (recordQuery 7 internal-RPM neighbours disclosed); research artifacts/submissions slug both 404; bricks live index generated 2026-12-29T08:09:58Z (7046 total, 1442 VE) slug/theorem 0 and loggingOracle/withLogging/recordQuery 0 in VE; credited slugs (589) logging/vcvio 0. Pin: policy v7 hash 6498189a, leanVM 10faa2fcad8f, VCVio de1c84d6a948, imports inside policy prefixes Security/VCVio, main config refreshed byte-identical."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rpm-vcvio-loggingoracle-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 --trust=0 exit 0 zero warnings, axioms propext/Classical.choice/Quot.sound, plain and wrapped B_ forms against true pinned oleans (Security.Probability and Spec.Keccak compiled from leanVM 10faa2fc sources; VCVio LoggingOracle.Core olean at de1c84d6); no sorry/native_decide/bv_decide/match_/splitter/_private/unfold in body or proof constants (scan constants=82 bad=[]), root statement zero self-definitions, fixed tactics simp/aesop/decide/tauto do not close it. Revalidated 2026-12-30 under leanVM 10faa2fcad8f / policy 6498189a: formal/Security/Probability.lean and formal/Spec/Keccak.lean byte-identical between ce9d18fe and 10faa2fc, plain+wrapped recompiled zero warnings, slug artifacts+submissions 404 on research."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after slug, GitHub, bricks and credited-slug sweeps across the VCVio/QuantumFoundations/PolyFun/CompPoly stack; stated and proved the exact Rpm.recordQuery to VCVio loggingOracle transcript conformance anchored to the RPM adversary log."
+  },
+  "limitations": "The identification is for a single game embedded query-by-query with a given initial log; it does not by itself bound any adversary success probability or query count, and VCVio-side log lemmas still have to be instantiated for a concrete handler."
+}
