@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanPCS checked Merkle replay: hash-free cap projection with exact path and active-flag equivalence",
+  "claim": "The checked leanPCS Merkle climb already retains each visited node and its sibling, bottom level first, plus the checked root. The theorem uses pinned Spec.Schemes.LeanPcsVerifier.climbLevels, pairUp, siblingIn and SHAKE256-320 hashes to prove that projecting those paired records into a cap gives exactly the native path-rehash formula for every bounded cap coordinate and every cap depth. From a successful climb of strictly sorted leaf nodes, with the opened paths taken from its recorded siblings and matching leaf positions, it proves equality of the whole level-ordered cap and every active flag, including duplicates, absent pairs (zero), and the top root. No collision-resistance assumption is needed. The pinned ladder and the current protocol v19 64-claim capacity give 829,440 redundant leaf/pair hash calls in the existing cap-building loop for a batch of 64 maximum-size n=32 profiles; this entire cap-only rehash stage can be replaced with a direct table projection, without changing opening verification or query hints.",
+  "novelty": "The closest #6433 classifies cap depth, flags, single-opening node determination and push lengths; #5881 optimizes a different Merkle sibling-opening representation. This result instead derives exact cap projection from the actual successful pinned SHAKE climb (pairUp preserves nodes and sorted parents; induction tracks reconstructed own hashes, and derives absence of unreachable pairs). It replaces the repeated full-path SHAKE loop in crates/aggregation/src/lean_pcs_opening_proofs.rs::tree_hints with the checked Opening.levels table that crates/verifier/src/transcript.rs::open_merkle already builds. Both sources and the query parameter table are byte-identical at pinned 10faa2fc and current 80f9566a. The embedded native Rust test builds actual Transcript::open_merkle with checked=true from internally consistent synthetic sparse openings, and compares the original cap loop with projection. All 272 cases across 17 sizes and four query distributions, 41,744 cap records, and a synthetic 64-claim maximum-size batch (384 levels, 32,640 cap records) match exactly. Batch cap-only time measured 398.54 ms to 0.234 ms on one local runner; not a full prover speedup.",
+  "limitations": "This is a proof about the checked climb, its derived Merkle openings and the cap projection only, not a new verifier-soundness claim. The proof assumes the same leaf hashes, queried indices, sibling paths and root check as the native verifier output and proves their structural consequences; no acceptance rule is changed. The native tests use authenticated synthetic Merkle openings generated for all actual query/row/depth configurations, not complete leanPCS or aggregate proofs. Both the transcript and cap-building loop are unchanged between the pin and protocol v19; the 64-claim limit itself is new upstream, not the formal pin. The timings isolate cap materialization, exclude verification, path construction, other witness hints and aggregation, and are machine dependent. The count is hash API calls, not Keccak permutation count. No implementation or benchmark of the complete aggregate pipeline is claimed.",
+  "research_direction": "leanPCS/WHIR native witness generation: reuse authenticated Merkle level tables across the v19 64-claim aggregation profile.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Pinned successful SHAKE climb, pairUp, siblingIn, root check and ladder functions used directly in the theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+      "relationship": "leanPcsOwnAt, leanPcsCapNode, leanPcsCapFlag and leanPcsCapPushes specify the path-rehash algorithm and cap layout; root theorem expands precisely their node/flag formula over the recorded paths."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/80f9566a8cb9cfd6a6dbfd6e37da28bc520c2fd3/crates/verifier/src/transcript.rs",
+      "relationship": "Actual native checked open_merkle reconstructs and keeps paired nodes; the independent replay executes this entry point."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/80f9566a8cb9cfd6a6dbfd6e37da28bc520c2fd3/crates/aggregation/src/lean_pcs_opening_proofs.rs",
+      "relationship": "Native tree_hints recalculates each checked path; the replay preserves the cap loop and compares a projection of retained Merkle records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6433",
+      "relationship": "Prior cap depth, flag and single-path determination characterization; not the proof of multi-query checked-climb reuse or rehash elimination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5881",
+      "relationship": "Earlier sibling-only Merkle reconstruction optimization, not SHAKE cap reuse from the checked verifier Opening table."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1280",
+      "relationship": "Protocol v19 increased the leanPCS statement capacity from 16 to 64; the optimization targets the now-larger batch without claiming the limit change as new."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read latest v19 change, then inspected the unchanged checked open_merkle and native leanPCS tree_hints. Derived table projection from the exact Spec pairUp and climbLevels contracts, proved cap/flags and counted the redundant native stage. Tested the actual checked Rust opening routine."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-verified-cap-projection.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-verified-cap-projection.json --lean. In leanVM@80f9566a, extract the Rust comment into crates/verifier/src/cap_replay.rs. Copy crates/lean_pcs/src/params.rs to crates/verifier/src/cap_parameters.rs, changing the initial use verifier:: to use crate::. Append #[cfg(test)] #[path = \"cap_parameters.rs\"] mod cap_parameters; and #[cfg(test)] #[path = \"cap_replay.rs\"] mod cap_replay; on separate lines to crates/verifier/src/merkle.rs. Compile verifier/src/lib.rs as Rust 1.100.1 --edition=2024 --test -C opt-level=3; run merkle::cap_replay::cap_projection_native --exact --nocapture."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and proved the paired-climb invariants and exact cap-table projection, including active flags and the pinned 64-profile hash accounting, and independently replayed the native checked opening and cap algorithms. Upstream algorithms and related work attributed."
+  }
+}
