@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS ladder exact frontier: verifier levels exist iff 16 to 32 variables, folds 6 then 5s, residual exact, query and grind tables align (formal)",
+  "claim": "At the rotated leanVM pin 10faa2fc the new Spec.Schemes.LeanPcsVerifier defines the leanPCS opening verifier: a claim commits to 2^n words, ValidSize is 16 to 32 variables, and verifyReadWith runs the WHIR levels that LeanPcs.ladder builds from ladderShape together with the tabulated query counts and fold-grinding bits, rejecting outright when ladder returns none or an empty list. The tables are the output of a parameter search that no proof checks, and nothing upstream proves the shape and the two tables ever agree, so a single misaligned row would silently make that size unverifiable while Claim.decode still accepts it. This submission proves the exact admission frontier: ladder n exists if and only if ValidSize n, and whenever ladder n = some levels the level count is (n-12)/5+2, the folds are 6 followed by 5s, the rate exponents are 1, 3, 7, 11, 15, 19 truncated to the level count, the folds sum to n minus the exact residual (n+3)%5+1 in 1 to 5, the query counts and fold-grinding bits are exactly the tabulated rows for n, every level queries at least 15 positions and grinds at most 16 bits, and a claim whose point length is not a valid size is rejected by verifyReadWith for every permutation, claim and proof. Stated directly over the pinned LeanPcs.ladder, ValidSize, queryTable, foldGrindingTable and verifyReadWith declarations with no candidate definitions.",
+  "novelty": "LeanPcsVerifier is new at leanVM@10faa2fc (policy 6498189a rotation, 2026-12-29) and states no theorem about ladder, ladderShape, queryTable or foldGrindingTable; the module itself says the tables are a parameter search output that no proof checks and that nothing is proved of leanPCS. Live dedupe 2026-12-30: GitHub searches in verified-ethereum for ladderShape, queryTable, foldGrinding, maxVariables, minVariables and verifyReadWith return zero open PRs, the slug leanpcs-ladder-exact-frontier is absent from the research branch, and the sibling leanPCS submissions opened since the rotation cover disjoint surfaces: claim encode/decode roundtrip (#6405), statement admission and tagged-hash binding (#6406), takeRoot wire format (#6407), Rust claim codec, seed and statement equality (#6408), guest owner/tie classification (#6412) and SHAKE256-320 padding boundary (#6413), none of which states when the verifier ladder exists or whether the shape, query and grinding tables align. Distinct from the leanPCS multilinear consistency target (#896, avoided) and from WHIR ladder work on the leanVM stack ladder, whose subsequent fold is 4 with its own query table: this is the leanPCS-specific ladder with subsequent fold 5, initial reduction 4 and its own tables, and the iff is exactly the boundary between sizes the top-level verifier can run and sizes it rejects before reading any proof byte.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Pinned upstream defines ValidSize, ladderShape, queryTable, foldGrindingTable, ladder and verifyReadWith, noting the tables are an unchecked parameter search output. It proves no existence or alignment statement; this submission proves ladder exists iff ValidSize with exact folds, rates, residual and table rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6405",
+      "relationship": "leanPCS claim bytes decode back to the claim at every valid size, open. Different family: claim codec roundtrip, not whether the verifier ladder exists or its tables align."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6406",
+      "relationship": "leanPCS statement admission iff 1 to 16 claims with tagged-hash binding, open. Different family: statement hashing, not the opening verifier level ladder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6407",
+      "relationship": "leanPCS takeRoot wire exact frontier, open. Different family: root serialization inside an opening, not ladder existence or parameter-table alignment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6413",
+      "relationship": "leanPCS SHAKE256-320 padding exact frontier, open. Different family: hash padding boundary, not the WHIR level shape the verifier runs."
+    }
+  ],
+  "research_direction": "leanPCS verifier admission: exact ladder existence iff valid size with fold, rate, residual and query/grind table alignment at leanVM@10faa2fc",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "leanVM Spec Schemes LeanPcsVerifier (pinned)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The pinned library defines the leanPCS verifier, its valid sizes and its level ladder with tabulated query and grinding parameters; the exact existence and alignment frontier is new.",
+        "priority_evidence": "Pinned leanVM commit 10faa2fc in the verified-ethereum Policy v7 stack (policy 6498189a) predates this submission; LeanPcsVerifier states the tables are a parameter search output that no proof checks and proves no ladder theorem."
+      }
+    ],
+    "discovery_basis": "Dedupe 2026-12-30 live: GitHub searches ladderShape, queryTable, foldGrinding, maxVariables, minVariables, verifyReadWith zero open PRs in verified-ethereum; slug leanpcs-ladder-exact-frontier absent on research branch (contents 404); sibling leanPCS PRs #6405, #6406, #6407, #6408, #6412, #6413 opened after the pin rotation cover codec, statement, root wire, Rust equality, owner/tie and padding, distinguished in prior_art; own open verified-ethereum PRs zero. Imports are Spec.-prefixed inside the Policy v7 stack (leanVM@10faa2fc); statement uses only upstream pinned declarations, zero candidate definitions, no match in statement or private lemma types."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-ladder-exact-frontier.json",
+    "reproduce": "Run the Policy v7 Lean 4.36.0 verifier on the artifact bundle (import Spec.Schemes.LeanPcsVerifier at leanVM@10faa2fc) and audit Contribution.leanpcs_ladder_exact_frontier; local assembled lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x424f1e9f681E35E3CaC06595013C16edCe6CD360",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact leanPCS ladder frontier at leanVM@10faa2fc: ladder exists iff 16 to 32 variables, with exact level count, folds 6 then 5s, rate exponents 1,3,7,11,15,19, residual (n+3)%5+1, query and fold-grinding rows equal to the tabulated rows, per-level query and grind bounds, and outright verifyReadWith rejection outside the valid sizes; self-contained Lean proof over the pinned LeanPcs declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The frontier classifies exactly which sizes the leanPCS verifier ladder admits and pins its level shape and parameter rows; it does not prove the round-by-round soundness error the query and grinding tables aim at, nor completeness of honest opening proofs."
+}
